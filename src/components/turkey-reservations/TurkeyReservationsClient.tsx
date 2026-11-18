@@ -15,21 +15,24 @@ import type { TurkeyReservationProduct } from "@/services/turkeyReservations";
 import ReservationArticle from "@/components/reservations/ReservationArticle";
 import PickupStoreSelector from "@/components/reservations/PickupStoreSelector";
 import { useReservationOrdering } from "@/hooks/useReservationOrdering";
-import { getReservationOrderingStatus, getReservationPickupDateBounds } from "@/utils/reservationOrdering";
+import { getPublicReservationOrderingStatus as getReservationOrderingStatus, getReservationPickupDateBounds } from "@/utils/reservationOrdering";
+import { publicTurkeyReservationsSoldOut, turkeySoldOutMessage } from "@/config/reservationAvailability";
 
 type Props = {
   products: TurkeyReservationProduct[];
   initialStoreLocationId?: string;
   awaitingStore?: boolean;
+  staff?: boolean;
 };
 
-export default function TurkeyReservationsClient({ products, initialStoreLocationId, awaitingStore = false }: Props) {
+export default function TurkeyReservationsClient({ products, initialStoreLocationId, awaitingStore = false, staff = false }: Props) {
   const validationProps = useAccessibleValidation();
   const reservationType = "turkey";
   const label = "Diestel Turkey";
   const plural = "Diestel Turkeys";
   const router = useRouter();
-  const ordering = useReservationOrdering(reservationType);
+  const publicOrdering = useReservationOrdering(reservationType);
+  const ordering = staff ? { isOpen: true, message: "Staff turkey reservations" } : publicOrdering;
   const pickupDateBounds = getReservationPickupDateBounds(reservationType);
   const [pickupDate, setPickupDate] = useState("");
   const [storeLocationId, setStoreLocationId] = useState(initialStoreLocationId ?? "");
@@ -87,7 +90,7 @@ export default function TurkeyReservationsClient({ products, initialStoreLocatio
       return;
     }
     const currentOrdering = getReservationOrderingStatus(reservationType);
-    if (!currentOrdering.isOpen) {
+    if (!staff && !currentOrdering.isOpen) {
       setError(currentOrdering.message);
       return;
     }
@@ -106,7 +109,7 @@ export default function TurkeyReservationsClient({ products, initialStoreLocatio
 
     setIsSubmitting(true);
     try {
-      const response = await fetch(`/api/${reservationType}-reservations`, {
+      const response = await fetch(staff ? "/api/staff/turkey-reservations" : `/api/${reservationType}-reservations`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -167,7 +170,7 @@ export default function TurkeyReservationsClient({ products, initialStoreLocatio
 
         {products.length === 0 && !awaitingStore ? (
           <div className="border border-[#b8aa97] bg-[#faf8f3] p-6 font-serif text-sm">
-           {label} reservation sizes are not currently available. Please check back soon.
+           {!staff && publicTurkeyReservationsSoldOut ? turkeySoldOutMessage : `${label} reservation sizes are not currently available. Please check back soon.`}
           </div>
         ) : (
           <form {...validationProps} onSubmit={handleSubmit} className="grid items-start gap-7 lg:grid-cols-[minmax(0,1.65fr)_minmax(290px,0.85fr)]">

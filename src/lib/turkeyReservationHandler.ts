@@ -5,11 +5,12 @@ import { readStoreApiSession, writeStoreApiSession } from "@/lib/storeApiSession
 import { StoreApiError, callStoreApi, StoreApiSession } from "@/lib/wooCommerceStoreApi";
 import { validateTurkeyReservationLines, type TurkeyReservationType } from "@/services/turkeyReservations";
 import { getReservationStoreLocation } from "@/data/storeLocations";
-import { getReservationOrderingStatus } from "@/utils/reservationOrdering";
+import { getPublicReservationOrderingStatus as getReservationOrderingStatus } from "@/utils/reservationOrdering";
 import { isReservationPickupDateAllowed } from "@/utils/reservationOrdering";
+import { isSameOriginRequest, isStaffTurkeyAuthenticated } from "@/lib/staffTurkeyAuth";
 
-export function createTurkeyReservationHandler(type: TurkeyReservationType = "turkey") {
-const SESSION_COOKIE_PREFIX = type === "turkey-breast" ? "wc_turkey_breast_reservation" : "wc_turkey_reservation";
+export function createTurkeyReservationHandler(type: TurkeyReservationType = "turkey", options: { staff?: boolean } = {}) {
+const SESSION_COOKIE_PREFIX = options.staff ? "wc_staff_turkey_reservation" : type === "turkey-breast" ? "wc_turkey_breast_reservation" : "wc_turkey_reservation";
 const reservationLabel = type === "turkey-breast" ? "Turkey breast" : "Turkey";
 
 type ReservationRequest = {
@@ -42,11 +43,14 @@ function reservationResponse(
 }
 
 return async function POST(request: Request) {
+  if (options.staff && (!isSameOriginRequest(request) || !await isStaffTurkeyAuthenticated())) {
+    return NextResponse.json({ message: "Sign in to staff ordering before placing a reservation." }, { status: 401 });
+  }
   let session = await readStoreApiSession(SESSION_COOKIE_PREFIX);
 
   try {
     const ordering = getReservationOrderingStatus(type);
-    if (!ordering.isOpen) {
+    if (!options.staff && !ordering.isOpen) {
       return reservationResponse({ message: ordering.message }, 403, session);
     }
     const body = (await request.json()) as ReservationRequest;

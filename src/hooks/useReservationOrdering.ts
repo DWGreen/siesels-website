@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ReservationType } from "@/data/storeLocations";
-import { getReservationOrderingStatus } from "@/utils/reservationOrdering";
+import { getPublicReservationOrderingStatus as getReservationOrderingStatus } from "@/utils/reservationOrdering";
 
 export function useReservationOrdering(type: ReservationType) {
   const [status, setStatus] = useState<ReturnType<typeof getReservationOrderingStatus>>({

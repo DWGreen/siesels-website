@@ -3,6 +3,7 @@ import HolidayMeatCards from "@/components/holiday-meats/HolidayMeatCards";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import InteriorHero from "@/components/sections/InteriorHero";
+import { publicTurkeyReservationsSoldOut } from "@/config/reservationAvailability";
 
 export const metadata: Metadata = {
   title: "Holiday Meats | Siesel's Meats",
@@ -13,6 +14,7 @@ const holidayMeats = [
   {
     title: "Turkey",
     href: "/turkey-reservations",
+    soldOut: publicTurkeyReservationsSoldOut,
     image: "/images/holiday-meats/turkey_with_logo.optimized-469a6c3aac.webp",
     description: "Whole turkeys, fresh and premium quality, perfect for your holiday table.",
   },

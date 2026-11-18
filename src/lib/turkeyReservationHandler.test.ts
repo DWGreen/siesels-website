@@ -1,17 +1,21 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createTurkeyReservationHandler } from "./turkeyReservationHandler";
 
-const mocks = vi.hoisted(() => ({ read: vi.fn(), write: vi.fn(), call: vi.fn(), validate: vi.fn() }));
+const mocks = vi.hoisted(() => ({ read: vi.fn(), write: vi.fn(), call: vi.fn(), validate: vi.fn(), ordering: vi.fn(), staff: vi.fn() }));
 vi.mock("@/lib/storeApiSession", () => ({ readStoreApiSession: mocks.read, writeStoreApiSession: mocks.write }));
 vi.mock("@/lib/wooCommerceStoreApi", () => ({ callStoreApi: mocks.call, StoreApiError: class extends Error {} }));
 vi.mock("@/services/turkeyReservations", () => ({ validateTurkeyReservationLines: mocks.validate }));
 vi.mock("@/utils/reservationOrdering", () => ({
-  getReservationOrderingStatus: () => ({ isOpen: true }),
+  getPublicReservationOrderingStatus: mocks.ordering,
   isReservationPickupDateAllowed: () => true,
 }));
 
+vi.mock("@/lib/staffTurkeyAuth", () => ({ isStaffTurkeyAuthenticated: mocks.staff, isSameOriginRequest: (request: Request) => request.headers.get("origin") === new URL(request.url).origin }));
+
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.ordering.mockReturnValue({ isOpen: true });
+  mocks.staff.mockResolvedValue(false);
   mocks.read.mockResolvedValue({});
   mocks.write.mockImplementation(response => response);
   mocks.validate.mockResolvedValue(null);
@@ -88,4 +92,39 @@ it.each(["turkey", "turkey-breast"] as const)("rejects invalid %s phones before 
   }));
   expect(response.status).toBe(400);
   expect(mocks.call).not.toHaveBeenCalled();
+});
+
+describe("public closure and staff checkout", () => {
+  const request = () => new Request("https://example.test/api/staff/turkey-reservations", {
+    method: "POST", headers: { origin: "https://example.test" },
+    body: JSON.stringify({ pickupDate: "2026-11-20", storeLocationId: "siesels-meats",
+      customer: { firstName: "Test", lastName: "Staff", phone: "6195551234" }, items: [{ productId: 430, quantity: 1 }], staff: true }),
+  });
+  it("blocks public ordering even if a caller submits a staff flag", async () => {
+    mocks.ordering.mockReturnValue({ isOpen: false, message: "Sold out" });
+    expect((await createTurkeyReservationHandler()(request())).status).toBe(403);
+    expect(mocks.call).not.toHaveBeenCalled();
+  });
+  it("blocks unauthenticated staff submissions before reading a cart", async () => {
+    expect((await createTurkeyReservationHandler("turkey", { staff: true })(request())).status).toBe(401);
+    expect(mocks.read).not.toHaveBeenCalled();
+    expect(mocks.call).not.toHaveBeenCalled();
+  });
+  it("allows authenticated staff during public closure and still validates inventory", async () => {
+    mocks.staff.mockResolvedValue(true);
+    mocks.ordering.mockReturnValue({ isOpen: false });
+    expect((await createTurkeyReservationHandler("turkey", { staff: true })(request())).status).toBe(200);
+    expect(mocks.read).toHaveBeenCalledWith("wc_staff_turkey_reservation");
+    expect(mocks.validate).toHaveBeenCalledWith([{ productId: 430, quantity: 1 }], "turkey", "siesels-meats");
+    mocks.call.mockClear();
+    mocks.validate.mockResolvedValue("Out of stock");
+    expect((await createTurkeyReservationHandler("turkey", { staff: true })(request())).status).toBe(400);
+    expect(mocks.call).not.toHaveBeenCalled();
+  });
+  it("rejects cross-origin staff submissions even with a valid session", async () => {
+    mocks.staff.mockResolvedValue(true);
+    const crossOrigin = request(); crossOrigin.headers.set("origin", "https://attacker.test");
+    expect((await createTurkeyReservationHandler("turkey", { staff: true })(crossOrigin)).status).toBe(401);
+    expect(mocks.call).not.toHaveBeenCalled();
+  });
 });

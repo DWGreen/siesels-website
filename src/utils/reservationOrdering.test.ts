@@ -6,8 +6,8 @@ const window = { startDate: "2026-11-01", endDate: "2026-11-20" };
 
 describe("reservation ordering windows", () => {
   it("bounds pickup dates by the pickup window and Pacific today", () => {
-    expect(getReservationPickupDateBounds("turkey", new Date("2026-10-14T18:00:00Z")))
-      .toEqual({ minDate: "2026-10-14", maxDate: reservationPickupWindows.turkey.endDate ?? undefined });
+    expect(getReservationPickupDateBounds("turkey", new Date("2026-11-21T18:00:00Z"), { startDate: "2026-11-20", endDate: "2026-11-25" }))
+      .toEqual({ minDate: "2026-11-21", maxDate: "2026-11-25" });
     expect(getReservationPickupDateBounds("turkey", new Date("2026-10-01T18:00:00Z")))
       .toEqual({ minDate: reservationPickupWindows.turkey.startDate, maxDate: reservationPickupWindows.turkey.endDate ?? undefined });
   });
