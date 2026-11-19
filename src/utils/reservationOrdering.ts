@@ -1,9 +1,9 @@
 import { reservationOrderingWindows, reservationPickupWindows, ReservationOrderingWindow, ReservationType } from "@/data/storeLocations";
-import { publicTurkeyReservationsSoldOut, turkeySoldOutMessage } from "@/config/reservationAvailability";
+import { publicHolidayOrderingClosed, holidayOrderingClosedMessage } from "@/config/reservationAvailability";
 
 export function getPublicReservationOrderingStatus(type: ReservationType, now = new Date()) {
-  if (type === "turkey" && publicTurkeyReservationsSoldOut) {
-    return { isOpen: false, message: turkeySoldOutMessage };
+  if (publicHolidayOrderingClosed) {
+    return { isOpen: false, message: holidayOrderingClosedMessage };
   }
   return getReservationOrderingStatus(type, now);
 }

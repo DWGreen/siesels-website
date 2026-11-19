@@ -4,7 +4,7 @@ import { getReservationStoreLocation } from "@/data/storeLocations";
 import { readStoreApiSession, writeStoreApiSession } from "@/lib/storeApiSession";
 import { callStoreApi, StoreApiError, StoreApiSession } from "@/lib/wooCommerceStoreApi";
 import { getHamReservationProducts, validateHamReservationLines } from "@/services/hamReservations";
-import { getReservationOrderingStatus, isReservationPickupDateAllowed } from "@/utils/reservationOrdering";
+import { getPublicReservationOrderingStatus as getReservationOrderingStatus, isReservationPickupDateAllowed } from "@/utils/reservationOrdering";
 
 export const dynamic = "force-dynamic";
 const SESSION_COOKIE_PREFIX = "wc_ham_reservation";

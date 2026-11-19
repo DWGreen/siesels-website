@@ -3,7 +3,8 @@ import HolidayMeatCards from "@/components/holiday-meats/HolidayMeatCards";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import InteriorHero from "@/components/sections/InteriorHero";
-import { publicTurkeyReservationsSoldOut } from "@/config/reservationAvailability";
+import { publicHolidayOrderingClosed } from "@/config/reservationAvailability";
+import HolidayOrderingClosed from "@/components/reservations/HolidayOrderingClosed";
 
 export const metadata: Metadata = {
   title: "Holiday Meats | Siesel's Meats",
@@ -14,7 +15,6 @@ const holidayMeats = [
   {
     title: "Turkey",
     href: "/turkey-reservations",
-    soldOut: publicTurkeyReservationsSoldOut,
     image: "/images/holiday-meats/turkey_with_logo.optimized-469a6c3aac.webp",
     description: "Whole turkeys, fresh and premium quality, perfect for your holiday table.",
   },
@@ -57,6 +57,7 @@ export default function HolidayMeatsPage() {
         />
         <div className="bg-white px-5 py-10 text-neutral-950 sm:px-8 lg:py-14">
           <div className="mx-auto max-w-7xl">
+            {publicHolidayOrderingClosed && <HolidayOrderingClosed />}
             <header className="mb-8 text-center">
               <p className="flex items-center justify-center gap-4 font-heading text-xs font-bold uppercase tracking-[0.24em] text-[#9d321e]">
                 <span aria-hidden="true" className="h-px w-12 bg-[#9d321e] sm:w-24" />
@@ -68,7 +69,7 @@ export default function HolidayMeatsPage() {
                 From whole turkeys to premium roasts, reserve the perfect centerpiece for your holiday meal.
               </p>
             </header>
-            <HolidayMeatCards meats={holidayMeats} />
+            <HolidayMeatCards meats={holidayMeats} orderingClosed={publicHolidayOrderingClosed} />
           </div>
         </div>
       </main>

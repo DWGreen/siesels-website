@@ -27,6 +27,6 @@ it("loads the same turkey form and store products after authenticating", async (
 it("does not fetch public inventory while sold out", async () => {
   render(await PublicPage({ searchParams: Promise.resolve({ store: "siesels-meats" }) }));
   expect(mocks.products).not.toHaveBeenCalled();
-  expect(screen.getByText("Public form: 0")).toBeInTheDocument();
+  expect(screen.getByText(/Online orders for holiday meats are now closed/)).toBeInTheDocument();
   expect(screen.queryByText("Choose store")).toBeNull();
 });

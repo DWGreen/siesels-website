@@ -3,12 +3,13 @@ export type ReservationStoreLocation = {
   name: string;
   address: string;
   cityStateZip: string;
+  phone: string;
   reservationReportEmail: string | null;
 };
 
 export const reservationStoreLocations: ReservationStoreLocation[] = [
-  { id: "siesels-meats", name: "Siesel's Meats", address: "4131 Ashton Street", cityStateZip: "San Diego, CA 92109", reservationReportEmail: null },
-  { id: "iowa-meat-farms", name: "Iowa Meat Farms", address: "6041 Mission Gorge Rd", cityStateZip: "San Diego, CA 92120", reservationReportEmail: null },
+  { id: "siesels-meats", name: "Siesel's Meats", address: "4131 Ashton Street", cityStateZip: "San Diego, CA 92109", phone: "(619) 275-1234", reservationReportEmail: null },
+  { id: "iowa-meat-farms", name: "Iowa Meat Farms", address: "6041 Mission Gorge Rd", cityStateZip: "San Diego, CA 92120", phone: "(619) 281-5766", reservationReportEmail: null },
 ];
 
 export function getReservationStoreLocation(id: string | undefined) {

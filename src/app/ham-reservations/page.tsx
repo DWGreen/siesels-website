@@ -1,3 +1,5 @@
+import HolidayOrderingClosed from "@/components/reservations/HolidayOrderingClosed";
+import { publicHolidayOrderingClosed } from "@/config/reservationAvailability";
 import ReservationStoreDialog from "@/components/reservations/ReservationStoreDialog";
 import { getReservationStoreLocation } from "@/data/storeLocations";
 import type { Metadata } from "next";
@@ -12,6 +14,7 @@ export const metadata: Metadata = {
 };
 
 export default async function HamReservationsPage({ searchParams }: { searchParams: Promise<{ store?: string }> }) {
+  if (publicHolidayOrderingClosed) return <div className="bg-white px-5 py-10"><HolidayOrderingClosed /></div>;
   const params = await searchParams;
   const store = getReservationStoreLocation(params.store);
   if (!store) {

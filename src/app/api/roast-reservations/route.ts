@@ -5,7 +5,7 @@ import { getWooCommerceApi } from "@/lib/woocommerce";
 import { readStoreApiSession, writeStoreApiSession } from "@/lib/storeApiSession";
 import { StoreApiError, callStoreApi, StoreApiSession } from "@/lib/wooCommerceStoreApi";
 import { getReservationStoreLocation } from "@/data/storeLocations";
-import { getReservationOrderingStatus, isReservationPickupDateAllowed } from "@/utils/reservationOrdering";
+import { getPublicReservationOrderingStatus as getReservationOrderingStatus, isReservationPickupDateAllowed } from "@/utils/reservationOrdering";
 import { getGrade, getRoastSeasoning, getRoastEasyCarve } from "@/services/roastReservations";
 
 const SESSION_COOKIE_PREFIX = "wc_roast_reservation";

@@ -3,7 +3,7 @@ import Link from "next/link";
 
 type Meat = { title: string; href: string; image: string; description: string; soldOut?: boolean };
 
-export default function HolidayMeatCards({ meats }: { meats: Meat[] }) {
+export default function HolidayMeatCards({ meats, orderingClosed = false }: { meats: Meat[]; orderingClosed?: boolean }) {
   return (
             <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 xl:gap-4">
 
@@ -27,7 +27,7 @@ export default function HolidayMeatCards({ meats }: { meats: Meat[] }) {
                       <span aria-hidden="true" className="mb-3 block h-0.5 w-10 bg-[#9d321e]" />
                       <p className="mb-5 font-serif text-base font-normal leading-6 text-brand-black xl:text-sm xl:leading-5">{meat.description}</p>
                       <span className="mt-auto inline-flex min-h-11 items-center self-start bg-brand-black px-5 font-heading text-sm font-bold uppercase tracking-[0.15em] text-white xl:px-3 xl:text-xs xl:tracking-[0.1em] transition-colors group-hover:bg-[#9d321e]">
-                        {meat.soldOut ? "Sold Out" : meat.href === "/turducken" ? "Call to Order" : "Reserve Now"} &gt;
+                        {orderingClosed ? "Call For Availability" : meat.soldOut ? "Sold Out" : meat.href === "/turducken" ? "Call to Order" : "Reserve Now"} &gt;
                       </span>
                     </div>
                   </Link>

@@ -28,3 +28,5 @@ it.each([
   if (type === "turkey" || type === "turkey-breast") expect(load).toHaveBeenCalledWith(type, "siesels-meats");
   else expect(load).toHaveBeenCalledWith("siesels-meats");
 });
+
+vi.mock("@/config/reservationAvailability", async importOriginal => ({ ...await importOriginal<typeof import("@/config/reservationAvailability")>(), publicHolidayOrderingClosed: false }));

@@ -7,7 +7,7 @@ vi.mock("@/lib/wooCommerceStoreApi", () => ({ callStoreApi: mocks.call, StoreApi
 vi.mock("@/lib/woocommerce", () => ({ getWooCommerceApi: () => ({ get: mocks.get }) }));
 vi.mock("@/services/hamReservations", () => ({ getHamReservationProducts: async () => [], validateHamReservationLines: () => null }));
 vi.mock("@/services/roastReservations", () => ({ getGrade: () => "USDA Prime", getRoastSeasoning: () => null, getRoastEasyCarve: () => null }));
-vi.mock("@/utils/reservationOrdering", () => ({ getReservationOrderingStatus: () => ({ isOpen: true }), isReservationPickupDateAllowed: () => true }));
+vi.mock("@/utils/reservationOrdering", () => ({ getPublicReservationOrderingStatus: () => ({ isOpen: true }), isReservationPickupDateAllowed: () => true }));
 beforeEach(() => {
  vi.clearAllMocks();
  mocks.call.mockResolvedValue({ session: {}, data: { order_id: 123 } });
