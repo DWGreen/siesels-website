@@ -19,7 +19,7 @@ import { useReservationOrdering } from "@/hooks/useReservationOrdering";
 import { getReservationOrderingStatus, getReservationPickupDateBounds, isReservationPickupDateAllowed } from "@/utils/reservationOrdering";
 
 type SelectedHam = { productId: number; variationId: number; quantity: number };
-type Props = { products: HamReservationProduct[]; initialStoreLocationId?: string; awaitingStore?: boolean };
+type Props = { products: HamReservationProduct[]; initialStoreLocationId?: string; staff?: boolean; awaitingStore?: boolean };
 
 const hamImage = "/images/products/kruse-ham.optimized-23bbc43576.webp";
 const fieldClass = "mt-2 block w-full min-w-0 border border-neutral-950 bg-white px-3 py-3 text-sm font-normal normal-case tracking-normal";
@@ -47,10 +47,11 @@ function matchesSelections(variation: HamReservationVariation, selections: Recor
   return names.every(name => variation.attributes.some(({ attribute, value }) => attribute === name && value === selections[name]));
 }
 
-export default function HamReservationsClient({ products, initialStoreLocationId, awaitingStore = false }: Props) {
+export default function HamReservationsClient({ products, initialStoreLocationId, awaitingStore = false, staff = false }: Props) {
   const validationProps = useAccessibleValidation();
   const router = useRouter();
-  const ordering = useReservationOrdering("ham");
+  const publicOrdering = useReservationOrdering("ham");
+  const ordering = staff ? { isOpen: true, message: "Staff holiday reservations" } : publicOrdering;
   const pickupDateBounds = getReservationPickupDateBounds("ham");
   const [items, setItems] = useState<SelectedHam[]>([]);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -186,7 +187,7 @@ export default function HamReservationsClient({ products, initialStoreLocationId
     if (submittingRef.current) return;
     setError(null);
     const currentOrdering = getReservationOrderingStatus("ham");
-    if (!currentOrdering.isOpen) {
+    if (!staff && !currentOrdering.isOpen) {
       setError(currentOrdering.message);
       return;
     }
@@ -210,7 +211,7 @@ export default function HamReservationsClient({ products, initialStoreLocationId
     submittingRef.current = true;
     setIsSubmitting(true);
     try {
-      const response = await fetch("/api/ham-reservations", {
+      const response = await fetch(staff ? "/api/staff/ham-reservations" : "/api/ham-reservations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

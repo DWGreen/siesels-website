@@ -18,7 +18,7 @@ import PickupStoreSelector from "@/components/reservations/PickupStoreSelector";
 import { useReservationOrdering } from "@/hooks/useReservationOrdering";
 import { getReservationOrderingStatus, getReservationPickupDateBounds } from "@/utils/reservationOrdering";
 
-type Props = { products: RoastReservationProduct[]; initialStoreLocationId?: string; awaitingStore?: boolean };
+type Props = { products: RoastReservationProduct[]; initialStoreLocationId?: string; staff?: boolean; awaitingStore?: boolean };
 type SelectedRoast = {
   productId: number;
   variationId: number;
@@ -28,10 +28,11 @@ type SelectedRoast = {
   easyCarve: boolean;
 };
 
-export default function RoastReservationsClient({ products, initialStoreLocationId, awaitingStore = false }: Props) {
+export default function RoastReservationsClient({ products, initialStoreLocationId, awaitingStore = false, staff = false }: Props) {
   const validationProps = useAccessibleValidation();
   const router = useRouter();
-  const ordering = useReservationOrdering("roast");
+  const publicOrdering = useReservationOrdering("roast");
+  const ordering = staff ? { isOpen: true, message: "Staff holiday reservations" } : publicOrdering;
   const pickupDateBounds = getReservationPickupDateBounds("roast");
   const [pickupDate, setPickupDate] = useState("");
   const [storeLocationId, setStoreLocationId] = useState(initialStoreLocationId ?? "");
@@ -142,7 +143,7 @@ export default function RoastReservationsClient({ products, initialStoreLocation
       return;
     }
     const currentOrdering = getReservationOrderingStatus("roast");
-    if (!currentOrdering.isOpen) {
+    if (!staff && !currentOrdering.isOpen) {
       setError(currentOrdering.message);
       return;
     }
@@ -153,7 +154,7 @@ export default function RoastReservationsClient({ products, initialStoreLocation
 
     setIsSubmitting(true);
     try {
-      const response = await fetch("/api/roast-reservations", {
+      const response = await fetch(staff ? "/api/staff/roast-reservations" : "/api/roast-reservations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ pickupDate, storeLocationId, customer: { firstName: firstName.trim(), lastName: lastName.trim(), email, phone }, notes, items }),

@@ -1,8 +1,19 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import ReservationNavigation from "./ReservationNavigation";
+import { StaffReservationProvider } from "./StaffReservationContext";
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+
+it("keeps staff navigation inside authenticated ordering pages and preserves pickup store", () => {
+  vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+  render(<StaffReservationProvider storeId="iowa-meat-farms"><ReservationNavigation current="ham" /></StaffReservationProvider>);
+  expect(screen.getByRole("navigation", { name: "Staff holiday meats" })).toBeInTheDocument();
+  expect(screen.getAllByRole("link")).toHaveLength(4);
+  expect(screen.getByRole("link", { name: "Turkey" })).toHaveAttribute("href", "/staff/turkey-reservations?store=iowa-meat-farms");
+  expect(screen.getByRole("link", { name: "Ham" })).toHaveAttribute("aria-current", "page");
+  expect(screen.queryByRole("link", { name: "Turducken" })).toBeNull();
+});
 
 it("shows a scroll cue when links overflow and starts at the left edge", () => {
   vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });

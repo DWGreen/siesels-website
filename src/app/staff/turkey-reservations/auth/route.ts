@@ -11,7 +11,8 @@ export async function POST(request: Request) {
   if (!isSameOriginRequest(request)) return new NextResponse("Forbidden", { status: 403 });
   const form = await request.formData();
   const store = getReservationStoreLocation(String(form.get("store") ?? ""));
-  const destination = new URL("/staff/turkey-reservations", request.headers.get("origin")!);
+  const type = ["turkey", "turkey-breast", "ham", "roast"].includes(String(form.get("type"))) ? String(form.get("type")) : "turkey";
+  const destination = new URL(`/staff/${type}-reservations`, request.headers.get("origin")!);
   if (store) destination.searchParams.set("store", store.id);
   const options = { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict" as const, path: "/" };
   if (form.get("action") === "logout") {

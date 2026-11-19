@@ -5,7 +5,7 @@ export const STAFF_TURKEY_COOKIE = "staff_turkey_session";
 export const STAFF_TURKEY_SESSION_SECONDS = 8 * 60 * 60;
 
 export function getStaffTurkeyPassword() {
-  return process.env.STAFF_TURKEY_PASSWORD || Buffer.from(process.env.STAFF_TURKEY_PASSWORD_BASE64 ?? "", "base64").toString("utf8");
+  return process.env.STAFF_HOLIDAY_PASSWORD || Buffer.from(process.env.STAFF_HOLIDAY_PASSWORD_BASE64 ?? "", "base64").toString("utf8") || process.env.STAFF_TURKEY_PASSWORD || Buffer.from(process.env.STAFF_TURKEY_PASSWORD_BASE64 ?? "", "base64").toString("utf8");
 }
 
 function signature(value: string, password: string) {

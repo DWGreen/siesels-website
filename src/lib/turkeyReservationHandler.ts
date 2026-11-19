@@ -10,7 +10,7 @@ import { isReservationPickupDateAllowed } from "@/utils/reservationOrdering";
 import { isSameOriginRequest, isStaffTurkeyAuthenticated } from "@/lib/staffTurkeyAuth";
 
 export function createTurkeyReservationHandler(type: TurkeyReservationType = "turkey", options: { staff?: boolean } = {}) {
-const SESSION_COOKIE_PREFIX = options.staff ? "wc_staff_turkey_reservation" : type === "turkey-breast" ? "wc_turkey_breast_reservation" : "wc_turkey_reservation";
+const SESSION_COOKIE_PREFIX = options.staff ? `wc_staff_${type.replace("-", "_")}_reservation` : type === "turkey-breast" ? "wc_turkey_breast_reservation" : "wc_turkey_reservation";
 const reservationLabel = type === "turkey-breast" ? "Turkey breast" : "Turkey";
 
 type ReservationRequest = {

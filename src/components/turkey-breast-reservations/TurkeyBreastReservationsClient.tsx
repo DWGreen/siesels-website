@@ -20,10 +20,11 @@ import { getReservationOrderingStatus, getReservationPickupDateBounds } from "@/
 type Props = {
   products: TurkeyReservationProduct[];
   initialStoreLocationId?: string;
+  staff?: boolean;
   awaitingStore?: boolean;
 };
 
-export default function TurkeyBreastReservationsClient({ products: parentProducts, initialStoreLocationId, awaitingStore = false }: Props) {
+export default function TurkeyBreastReservationsClient({ products: parentProducts, initialStoreLocationId, awaitingStore = false, staff = false }: Props) {
   const validationProps = useAccessibleValidation();
   const products = useMemo(() => parentProducts.flatMap(parent => parent.variations
     ? parent.variations.map(variation => ({
@@ -36,7 +37,8 @@ export default function TurkeyBreastReservationsClient({ products: parentProduct
   const label = "Turkey Breast";
   const plural = "Turkey Breasts";
   const router = useRouter();
-  const ordering = useReservationOrdering(reservationType);
+  const publicOrdering = useReservationOrdering(reservationType);
+  const ordering = staff ? { isOpen: true, message: "Staff holiday reservations" } : publicOrdering;
   const pickupDateBounds = getReservationPickupDateBounds(reservationType);
   const [pickupDate, setPickupDate] = useState("");
   const [storeLocationId, setStoreLocationId] = useState(initialStoreLocationId ?? "");
@@ -101,7 +103,7 @@ export default function TurkeyBreastReservationsClient({ products: parentProduct
       return;
     }
     const currentOrdering = getReservationOrderingStatus(reservationType);
-    if (!currentOrdering.isOpen) {
+    if (!staff && !currentOrdering.isOpen) {
       setError(currentOrdering.message);
       return;
     }
@@ -121,7 +123,7 @@ export default function TurkeyBreastReservationsClient({ products: parentProduct
 
     setIsSubmitting(true);
     try {
-      const response = await fetch(`/api/${reservationType}-reservations`, {
+      const response = await fetch(staff ? "/api/staff/turkey-breast-reservations" : `/api/${reservationType}-reservations`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

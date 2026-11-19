@@ -34,6 +34,7 @@ frontend:
         - echo "WC_KEY=$WC_KEY" >> .env.production
         - echo "WC_SECRET=$WC_SECRET" >> .env.production
         - 'node -e ''require("fs").appendFileSync(".env.production", "STAFF_TURKEY_PASSWORD_BASE64=" + Buffer.from(process.env.STAFF_TURKEY_PASSWORD || "").toString("base64") + "\n")'''
+        - 'node -e ''require("fs").appendFileSync(".env.production", "STAFF_HOLIDAY_PASSWORD_BASE64=" + Buffer.from(process.env.STAFF_HOLIDAY_PASSWORD || "").toString("base64") + "\n")'''
         - echo "STRIPE_SECRET_KEY=$STRIPE_SECRET_KEY" >> .env.production
         - echo "STRIPE_CHECKOUT_SITE_URL=$STRIPE_CHECKOUT_SITE_URL" >> .env.production
         - echo "CMS_COOKING_API_BASE_URL=$CMS_COOKING_API_BASE_URL" >> .env.production

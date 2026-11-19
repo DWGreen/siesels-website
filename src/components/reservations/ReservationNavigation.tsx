@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Bird, Drumstick, Beef, Utensils, ChevronLeft, ChevronRight } from "lucide-react";
 import type { ReservationType } from "@/data/storeLocations";
+import { StaffReservationContext } from "./StaffReservationContext";
 
 const pages = [
   { type: "turkey", icon: Bird, label: "Turkey", href: "/turkey-reservations" },
@@ -14,6 +15,8 @@ const pages = [
 ] as const;
 
 export default function ReservationNavigation({ current }: { current: ReservationType | "turducken" }) {
+  const staff = useContext(StaffReservationContext);
+  const navigationPages = staff ? pages.filter(page => page.type !== "turducken") : pages;
   const scrollRef = useRef<HTMLDivElement>(null);
   const [directions, setDirections] = useState({ left: false, right: false });
   useEffect(() => {
@@ -43,13 +46,13 @@ export default function ReservationNavigation({ current }: { current: Reservatio
   }, [current]);
 
   return (
-    <nav aria-label="Holiday reservations" className="relative mt-[2px] w-full min-w-0 max-w-full bg-brand-black">
+    <nav aria-label={staff ? "Staff holiday meats" : "Holiday reservations"} className="relative mt-[2px] w-full min-w-0 max-w-full bg-brand-black">
       <div ref={scrollRef} tabIndex={0} aria-label="Scroll holiday reservation links horizontally" className="w-full min-w-0 overflow-x-auto overscroll-x-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white">
       <ul className="mx-auto flex w-max min-w-max">
-        {pages.map((page, index) => (
+        {navigationPages.map((page, index) => (
           <li key={page.type} className={`relative shrink-0 ${index > 0 ? "-ml-2.5" : ""}`}>
             <Link
-              href={page.href}
+              href={staff ? `/staff${page.href}${staff.storeId ? `?store=${encodeURIComponent(staff.storeId)}` : ""}` : page.href}
               aria-current={page.type === current ? "page" : undefined}
               style={{
                 clipPath: "polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%, 12px 50%)",
@@ -62,7 +65,7 @@ export default function ReservationNavigation({ current }: { current: Reservatio
             <svg aria-hidden="true" viewBox="0 0 14 44" preserveAspectRatio="none" className={`pointer-events-none absolute inset-y-0 left-0 h-full w-3.5 overflow-visible ${index === 0 ? "hidden sm:block" : ""}`} fill="none">
               <path d="M-1 0L11 22L-1 44" stroke="white" strokeWidth="2" />
             </svg>
-            {index === pages.length - 1 && (
+            {index === navigationPages.length - 1 && (
               <svg aria-hidden="true" viewBox="0 0 14 44" preserveAspectRatio="none" className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-3.5 sm:block" fill="none">
                 <path d="M2 0L14 22L2 44" stroke="white" strokeWidth="2" />
               </svg>
