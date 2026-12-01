@@ -5,16 +5,53 @@ import * as CookieConsent from "vanilla-cookieconsent";
 
 export default function ConsentMap({ name, query }: { name: string; query: string }) {
   const [allowed, setAllowed] = useState(false);
+  const [gpc, setGpc] = useState(false);
   useEffect(() => {
-    const update = () => setAllowed(CookieConsent.acceptedCategory("maps"));
+    const browserGpc = () =>
+      (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true;
+    let pending: AbortController | undefined;
+    const update = async () => {
+      pending?.abort();
+      pending = new AbortController();
+      const { signal } = pending;
+      setAllowed(false);
+      if (browserGpc()) {
+        setGpc(true);
+        return;
+      }
+      try {
+        const response = await fetch("/api/privacy/gpc", {
+          signal,
+          cache: "no-store",
+          credentials: "omit",
+        });
+        if (!response.ok) return;
+        const headerGpc = await response.json();
+        if (signal.aborted || typeof headerGpc !== "boolean") return;
+        const gpcEnabled = headerGpc || browserGpc();
+        setGpc(gpcEnabled);
+        setAllowed(!gpcEnabled && CookieConsent.acceptedCategory("maps"));
+      } catch {
+        // Keep optional maps off if the signal cannot be confirmed.
+      }
+    };
     update();
     window.addEventListener("cc:onConsent", update);
     window.addEventListener("cc:onChange", update);
+    window.addEventListener("pageshow", update);
+    window.addEventListener("focus", update);
     return () => {
+      pending?.abort();
       window.removeEventListener("cc:onConsent", update);
       window.removeEventListener("cc:onChange", update);
+      window.removeEventListener("pageshow", update);
+      window.removeEventListener("focus", update);
     };
   }, []);
+
+  if (gpc) {
+    return <p role="status">Global Privacy Control honored. Optional maps are off.</p>;
+  }
 
   const size = "h-[240px] w-full sm:h-[350px] md:h-[400px]";
   if (!allowed) {

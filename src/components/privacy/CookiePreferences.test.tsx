@@ -1,12 +1,17 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import * as CookieConsent from "vanilla-cookieconsent";
 import CookiePreferences, { CookiePreferencesButton } from "./CookiePreferences";
 import ConsentMap from "./ConsentMap";
 
+beforeEach(() => {
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json(false)));
+});
+
 afterEach(() => {
   cleanup();
   CookieConsent.reset(true);
+  vi.unstubAllGlobals();
 });
 
 function renderPrivacy() {
