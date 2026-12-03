@@ -8,6 +8,10 @@ import RoastPage from "@/app/roast-reservations/page";
 import StaffPage from "./StaffReservationPage";
 
 const mocks = vi.hoisted(() => ({ auth: vi.fn(), turkey: vi.fn(), ham: vi.fn(), roast: vi.fn() }));
+vi.mock("@/config/reservationAvailability", async original => ({
+  ...await original<typeof import("@/config/reservationAvailability")>(),
+  publicHolidayOrderingClosed: true,
+}));
 vi.mock("@/lib/staffTurkeyAuth", () => ({ isStaffTurkeyAuthenticated: mocks.auth, getStaffTurkeyPassword: () => "configured" }));
 vi.mock("@/services/turkeyReservations", () => ({ getTurkeyReservationProducts: mocks.turkey }));
 vi.mock("@/services/hamReservations", () => ({ getHamReservationProducts: mocks.ham }));

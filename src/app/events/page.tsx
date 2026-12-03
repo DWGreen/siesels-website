@@ -42,7 +42,7 @@ const events: EventItem[] = [
     dateLabel: "Sunday, December 13, 2026",
     description: (
       <>
-        <strong>Stop by for a taste of our own smoked turkey!</strong> Enjoy the savory, smoky flavor that makes this holiday
+        <strong>Stop by for a taste of our in-house smoked turkeys!</strong> Enjoy the savory, smoky flavor that makes this holiday
         favorite something special. Whether you’re planning a traditional family dinner or adding variety to your holiday
         buffet, come sample a delicious centerpiece worthy of your celebration.
       </>

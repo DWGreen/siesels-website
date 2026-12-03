@@ -5,6 +5,10 @@ import { createRoastReservationHandler } from "./roastReservationHandler";
 import { createTurkeyReservationHandler } from "./turkeyReservationHandler";
 
 const mocks = vi.hoisted(() => ({ auth: vi.fn(), call: vi.fn(), get: vi.fn(), hamProducts: vi.fn(), validateHam: vi.fn(), validateTurkey: vi.fn(), pickup: vi.fn() }));
+vi.mock("@/config/reservationAvailability", async original => ({
+  ...await original<typeof import("@/config/reservationAvailability")>(),
+  publicHolidayOrderingClosed: true,
+}));
 vi.mock("@/lib/staffTurkeyAuth", () => ({ isStaffTurkeyAuthenticated: mocks.auth, isSameOriginRequest: (r: Request) => r.headers.get("origin") === new URL(r.url).origin }));
 vi.mock("@/lib/storeApiSession", () => ({ readStoreApiSession: async () => ({}), writeStoreApiSession: (r: unknown) => r }));
 vi.mock("@/lib/wooCommerceStoreApi", () => ({ callStoreApi: mocks.call, StoreApiError: class extends Error {} }));

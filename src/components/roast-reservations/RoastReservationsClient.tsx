@@ -12,7 +12,7 @@ import { useAccessibleModal } from "@/hooks/useAccessibleModal";
 
 import { FormEvent, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Award, Beef, ChefHat, Minus, Plus, Scissors, Sparkles, X } from "lucide-react";
+import { Beef, ChefHat, Minus, Plus, Scissors, Sparkles, X } from "lucide-react";
 import Image from "next/image";
 import { RoastReservationProduct, RoastReservationVariation } from "@/services/roastReservations";
 import ReservationArticle from "@/components/reservations/ReservationArticle";
@@ -209,16 +209,22 @@ export default function RoastReservationsClient({ products, initialStoreLocation
               imageAlt="Standing rib roast"
             />
             <div className="col-span-full space-y-3 bg-white p-4 font-serif text-sm leading-6 text-neutral-800 sm:p-6 sm:text-base">
-              <p>
-                We sell our standing rib roasts two ways. With a <strong>Traditional Standing Rib Roast</strong>,
-                the bones are left attached. For our <strong>Easy-Carve Standing Rib Roast</strong>, our skilled
-                butchers trim each roast to perfection, carve the ribs back, and tie them back on. You get the benefits of cooking
-                bone-in with easier carving.
-              </p>
-              <p>
-                A whole standing rib roast is 7 bones. We also cut 5-bone, 4-bone, 3-bone, and 2-bone roasts.
-                Each bone serves approximately 2 people. <strong>Indicate below how many bones you would like to pre-order.</strong>
-              </p>
+              <div>
+                <h3 className="font-bold">Choose From Traditional or Easy Carve</h3>
+                <p>
+                  We sell our standing rib roasts two ways. With a <strong>Traditional Standing Rib Roast</strong>,
+                  the bones are left attached. For our <strong>Easy-Carve Standing Rib Roast</strong>, our skilled
+                  butchers trim each roast to perfection, carve the ribs back, and tie them back on. You get the benefits of cooking
+                  bone-in with easier carving.
+                </p>
+              </div>
+              <div>
+                <h3 className="font-bold">Choose Your Bone Size</h3>
+                <p>
+                  A whole standing rib roast is 7 bones. We also cut 5-bone, 4-bone, 3-bone, and 2-bone roasts.
+                  Each bone serves approximately 2 people. <strong>Indicate below how many bones you would like to pre-order.</strong>
+                </p>
+              </div>
               <p>
                 <strong>Seasoned or Unseasoned.</strong> We can season your standing rib roast with our Signature Seasoning upon request.
               </p>
@@ -296,7 +302,8 @@ export default function RoastReservationsClient({ products, initialStoreLocation
                         setPickerGrade(grade);
                         setPickerSeasoning(null);
                       }} choices={pickerGrades.map(grade => ({
-                        value: grade, label: grade, icon: Award,
+                        value: grade, label: grade,
+                        logo: grade === "USDA Prime" ? "/images/grades/usda-prime.png" : "/images/grades/usda-choice.png",
                         unavailable: !gradeVariations.some(variation => variation.grade === grade && variationAvailable(variation)),
                       }))} />
                       {requiresSeasoning && (

@@ -4,6 +4,10 @@ import StaffPage from "./page";
 import PublicPage from "@/app/turkey-reservations/page";
 
 const mocks = vi.hoisted(() => ({ auth: vi.fn(), products: vi.fn() }));
+vi.mock("@/config/reservationAvailability", async original => ({
+  ...await original<typeof import("@/config/reservationAvailability")>(),
+  publicHolidayOrderingClosed: true,
+}));
 vi.mock("@/lib/staffTurkeyAuth", () => ({ isStaffTurkeyAuthenticated: mocks.auth, getStaffTurkeyPassword: () => "test-configured" }));
 vi.mock("@/services/turkeyReservations", () => ({ getTurkeyReservationProducts: mocks.products }));
 vi.mock("@/app/turkey-reservations/layout", () => ({ default: ({ children }: { children: React.ReactNode }) => <div>{children}</div> }));
