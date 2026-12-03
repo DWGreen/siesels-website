@@ -80,18 +80,18 @@ export default function FeatureGrid() {
           />
         </div>
      
-      {/* Row 3 - Left: Sandwich photo */}
+      {/* Row 3 - Left: Events photo */}
         <div className="relative order-5 md:order-none aspect-[3/2] md:aspect-[4/3]">
           <Image
-            src="/images/events/charcuterie_1.optimized-25ca3d1b23.webp"
-            alt="Charcuterie selection for our November events"
+            src="/images/features/smoked_ham_event_feature.optimized-4dd91c7c10.webp"
+            alt="Sliced smoked ham garnished with oranges, blueberries, and greens"
             fill
             className="object-cover object-top"
             sizes="(max-width: 768px) 100vw, 50vw"
           />
         </div>
 
-        {/* Row 3 - Right: Order Online CTA */}
+        {/* Row 3 - Right: Events CTA */}
         <div
           className="relative order-6 md:order-none flex aspect-[3/2] md:aspect-[4/3] items-center bg-[#6B4226] bg-cover bg-center px-6 py-12 md:px-[60px] md:py-14"
           style={{ backgroundImage: "url('/images/textures/wood-dark.optimized-911ef429f4.webp')" }}
@@ -101,10 +101,10 @@ export default function FeatureGrid() {
               Siesels & Iowa
             </p>
             <h2 className="mt-3 font-zilla text-[42px] font-semibold leading-[1.02] text-white md:text-[62px]">
-              November Events
+              December Events
             </h2>
             <p className="mx-auto mt-4 max-w-[38ch] font-body text-base leading-relaxed text-white/90 md:max-w-[42ch] md:text-lg">
-              Join us for a sampling of our curated charcuterie boards and delicious holiday meats!
+              Join us for December tastings of our signature smoked hams and turkeys, handmade dips, baked beans, and potato salad.
             </p>
             <div className="mt-6 md:mt-8">
               <Link href="/events" className="btn-outline-white px-10 py-3 text-[1.05rem] md:text-[1.15rem]">

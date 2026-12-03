@@ -3,9 +3,9 @@ import Image from "next/image";
 type Props = {
   title: string;
   brand?: string;
-  unit?: "LB" | "EA";
+  unit?: "LB" | "EA" | "lb";
   price?: string;
-  prices?: Array<{ label: string; price: string }>;
+  prices?: Array<{ label: string; description?: string; price: string }>;
   image: string;
   imageAlt: string;
   imageSide?: "left" | "right";
@@ -29,6 +29,7 @@ export default function ReservationPricingPanel({ title, brand, price, prices, i
               {prices.map(option => (
                 <div key={option.label}>
                   <p className="font-barlow text-sm font-semibold uppercase tracking-[0.08em] text-white/85 lg:text-base">{option.label}</p>
+                  {option.description && <p className="mt-1 font-body text-sm text-white/90">{option.description}</p>}
                   <p className="mt-2 whitespace-nowrap font-heading text-[1.8rem] font-bold text-[#f6e3b0] lg:text-[2.4rem]">{option.price}<span className="ml-1 text-sm">{unit}</span></p>
                 </div>
               ))}

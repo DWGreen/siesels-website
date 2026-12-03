@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 import { readStoreApiSession, writeStoreApiSession } from "@/lib/storeApiSession";
 import { StoreApiError, callStoreApi, StoreApiSession } from "@/lib/wooCommerceStoreApi";
 import { validateTurkeyReservationLines, type TurkeyReservationType } from "@/services/turkeyReservations";
-import { getReservationStoreLocation } from "@/data/storeLocations";
+import { staffReservationPages, staffReservationPickupWindow, getReservationStoreLocation } from "@/data/storeLocations";
 import { getPublicReservationOrderingStatus as getReservationOrderingStatus } from "@/utils/reservationOrdering";
 import { isReservationPickupDateAllowed } from "@/utils/reservationOrdering";
 import { isSameOriginRequest, isStaffTurkeyAuthenticated } from "@/lib/staffTurkeyAuth";
@@ -43,6 +43,7 @@ function reservationResponse(
 }
 
 return async function POST(request: Request) {
+  if (options.staff && !staffReservationPages.includes(type)) return NextResponse.json({ message: "Not found." }, { status: 404 });
   if (options.staff && (!isSameOriginRequest(request) || !await isStaffTurkeyAuthenticated())) {
     return NextResponse.json({ message: "Sign in to staff ordering before placing a reservation." }, { status: 401 });
   }
@@ -69,7 +70,7 @@ return async function POST(request: Request) {
       }))
       .filter(item => item.quantity > 0);
 
-    if (!isReservationPickupDateAllowed(type, pickupDate)) {
+    if (!isReservationPickupDateAllowed(type, pickupDate, undefined, options.staff ? staffReservationPickupWindow : undefined)) {
       return reservationResponse({ message: "Choose a pickup date within the current reservation window." }, 400, session);
     }
 

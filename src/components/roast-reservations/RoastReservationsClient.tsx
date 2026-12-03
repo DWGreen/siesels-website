@@ -1,6 +1,8 @@
 "use client";
 
-import { sortRoastsByBoneCount } from "@/utils/roastOptions";
+import { staffReservationPickupWindow } from "@/data/storeLocations";
+
+import { roastBoneCount, sortRoastsByBoneCount } from "@/utils/roastOptions";
 import ReservationPricingPanel from "@/components/reservations/ReservationPricingPanel";
 import CollectionNotice from "@/components/privacy/CollectionNotice";
 
@@ -10,15 +12,16 @@ import { useAccessibleModal } from "@/hooks/useAccessibleModal";
 
 import { FormEvent, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Minus, Plus, X } from "lucide-react";
+import { Award, Beef, ChefHat, Minus, Plus, Scissors, Sparkles, X } from "lucide-react";
 import Image from "next/image";
 import { RoastReservationProduct, RoastReservationVariation } from "@/services/roastReservations";
 import ReservationArticle from "@/components/reservations/ReservationArticle";
+import ReservationChoiceTiles from "@/components/reservations/ReservationChoiceTiles";
 import PickupStoreSelector from "@/components/reservations/PickupStoreSelector";
 import { useReservationOrdering } from "@/hooks/useReservationOrdering";
 import { getReservationOrderingStatus, getReservationPickupDateBounds } from "@/utils/reservationOrdering";
 
-type Props = { products: RoastReservationProduct[]; initialStoreLocationId?: string; staff?: boolean; awaitingStore?: boolean };
+type Props = { products: RoastReservationProduct[]; initialStoreLocationId?: string; staff?: boolean; awaitingStore?: boolean; sampleCatalog?: boolean };
 type SelectedRoast = {
   productId: number;
   variationId: number;
@@ -28,12 +31,12 @@ type SelectedRoast = {
   easyCarve: boolean;
 };
 
-export default function RoastReservationsClient({ products, initialStoreLocationId, awaitingStore = false, staff = false }: Props) {
+export default function RoastReservationsClient({ products, initialStoreLocationId, awaitingStore = false, staff = false, sampleCatalog = false }: Props) {
   const validationProps = useAccessibleValidation();
   const router = useRouter();
   const publicOrdering = useReservationOrdering("roast");
   const ordering = staff ? { isOpen: true, message: "Staff holiday reservations" } : publicOrdering;
-  const pickupDateBounds = getReservationPickupDateBounds("roast");
+  const pickupDateBounds = getReservationPickupDateBounds("roast", undefined, staff ? staffReservationPickupWindow : undefined);
   const [pickupDate, setPickupDate] = useState("");
   const [storeLocationId, setStoreLocationId] = useState(initialStoreLocationId ?? "");
   const [firstName, setFirstName] = useState("");
@@ -42,70 +45,47 @@ export default function RoastReservationsClient({ products, initialStoreLocation
   const [phone, setPhone] = useState("");
   const [notes, setNotes] = useState("");
   const [items, setItems] = useState<SelectedRoast[]>([]);
-  const [pickerEasyCarve, setPickerEasyCarve] = useState(false);
+  const [pickerCarving, setPickerCarving] = useState<"traditional" | "easy-carve" | null>(null);
   const sortedProducts = sortRoastsByBoneCount(products);
   const [pickerOpen, setPickerOpen] = useState(false);
   const modalRef = useAccessibleModal<HTMLElement>(pickerOpen, () => setPickerOpen(false));
-  const [pickerProductId, setPickerProductId] = useState<number | "">("");
-  const [pickerVariationId, setPickerVariationId] = useState<number | "">("");
+  const [pickerProductId, setPickerProductId] = useState<number | null>(null);
+  const [pickerGrade, setPickerGrade] = useState<RoastReservationVariation["grade"] | null>(null);
+  const [pickerSeasoning, setPickerSeasoning] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const selectedCount = useMemo(() => items.reduce((sum, item) => sum + item.quantity, 0), [items]);
-  const availablePairs = sortedProducts.flatMap(product =>
-    [...product.variations].sort((first, second) => second.grade.localeCompare(first.grade) ||
-      (first.seasoning ?? "").localeCompare(second.seasoning ?? ""))
-      .filter(variation => variation.stockManaged && variation.inStock && (variation.stockQuantity ?? 0) > 0)
-      .map(variation => ({ product, variation }))
-  );
-  const pickerProduct = products.find(product => product.id === pickerProductId);
-  const pickerVariations = [...(pickerProduct?.variations ?? [])].filter(variation => variation.easyCarve == null || variation.easyCarve === pickerEasyCarve).sort((first, second) =>
-    second.grade.localeCompare(first.grade) || (first.seasoning ?? "").localeCompare(second.seasoning ?? ""));
-  const pickerVariation = pickerVariations.find(variation => variation.id === pickerVariationId);
-  const pickerGrades = [...new Set(pickerVariations.map(variation => variation.grade))];
-  const seasoningVariations = pickerVariations.filter(variation => variation.grade === pickerVariation?.grade);
-  const pickerSeasonings = [...new Set(seasoningVariations.flatMap(variation => variation.seasoning ? [variation.seasoning] : []))];
   function variationAvailable(variation: RoastReservationVariation) {
     return variation.stockManaged && variation.inStock && (variation.stockQuantity ?? 0) >
       items.filter(item => item.variationId === variation.id).reduce((sum, item) => sum + item.quantity, 0);
   }
-  const pickerPairAvailable = Boolean(
-    pickerProduct && pickerVariation && variationAvailable(pickerVariation) &&
-    availablePairs.some(pair => pair.product.id === pickerProduct.id && pair.variation.id === pickerVariation.id)
-  );
+
+  const hasAvailableRoasts = products.some(product => product.variations.some(variationAvailable));
+  const pickerProduct = products.find(product => product.id === pickerProductId);
+  const pickerEasyCarve = pickerCarving === "easy-carve";
+  const sizeVariations = pickerProduct?.variations ?? products.flatMap(product => product.variations);
+  const gradeVariations = sizeVariations.filter(variation =>
+    pickerCarving === null || variation.easyCarve == null || variation.easyCarve === pickerEasyCarve);
+  const pickerGrades = [...new Set(gradeVariations.map(variation => variation.grade))].sort().reverse();
+  const seasoningVariations = gradeVariations.filter(variation => pickerGrade === null || pickerGrade === variation.grade);
+  const pickerSeasonings = [...new Set(seasoningVariations.map(variation => variation.seasoning ?? "None"))].sort();
+  const requiresSeasoning = pickerSeasonings.some(seasoning => seasoning !== "None");
+  const pickerVariation = pickerCarving !== null && pickerGrade !== null
+    ? seasoningVariations.find(variation => variationAvailable(variation) &&
+      (requiresSeasoning ? (variation.seasoning ?? "None") === pickerSeasoning : variation.seasoning === null))
+    : undefined;
 
   function openPicker() {
-    setPickerEasyCarve(false);
-    const firstPair = availablePairs.find(pair => pair.variation.easyCarve !== true && variationAvailable(pair.variation));
-    setPickerProductId(firstPair?.product.id ?? "");
-    setPickerVariationId(firstPair?.variation.id ?? "");
+    setPickerProductId(null);
+    setPickerCarving(null);
+    setPickerGrade(null);
+    setPickerSeasoning(null);
     setPickerOpen(true);
   }
 
-  function changePickerProduct(productId: number) {
-    setPickerProductId(productId);
-    const product = products.find(item => item.id === productId);
-    const sorted = [...(product?.variations ?? [])].filter(variation => variation.easyCarve == null || variation.easyCarve === pickerEasyCarve).sort((first, second) =>
-      second.grade.localeCompare(first.grade) || (first.seasoning ?? "").localeCompare(second.seasoning ?? ""));
-    setPickerVariationId(sorted.find(variationAvailable)?.id ?? sorted[0]?.id ?? "");
-  }
-
-  function changePickerGrade(grade: string) {
-    const variations = pickerVariations.filter(variation => variation.grade === grade);
-    const next = variations.find(variation => variation.seasoning === pickerVariation?.seasoning && variationAvailable(variation)) ??
-      variations.find(variationAvailable) ?? variations[0];
-    setPickerVariationId(next?.id ?? "");
-  }
-
-  function changeEasyCarve(checked: boolean) {
-    setPickerEasyCarve(checked);
-    const choices = (pickerProduct?.variations ?? []).filter(variation => variation.easyCarve == null || variation.easyCarve === checked);
-    const next = choices.find(variation => variation.grade === pickerVariation?.grade && variation.seasoning === pickerVariation?.seasoning) ?? choices.find(variationAvailable) ?? choices[0];
-    setPickerVariationId(next?.id ?? "");
-  }
-
   function addRoast() {
-    if (!pickerProduct || !pickerVariation || !pickerPairAvailable) return;
+    if (!ordering.isOpen || !pickerProduct || !pickerVariation) return;
     const stock = pickerVariation.stockQuantity ?? 0;
 
     setItems(current => {
@@ -137,6 +117,8 @@ export default function RoastReservationsClient({ products, initialStoreLocation
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (sampleCatalog) return;
+    if (pickerOpen) return;
     setError(null);
     if (!firstName.trim() || !lastName.trim()) {
       setError("Enter your first and last name.");
@@ -218,13 +200,29 @@ export default function RoastReservationsClient({ products, initialStoreLocation
             <CollectionNotice />
             <ReservationPricingPanel
               title="Standing Rib Roasts"
+              unit="lb"
               prices={[
-                { label: "USDA Choice", price: "$29.99" },
-                { label: "USDA Prime", price: "$35.99" },
+                { label: "USDA Choice", description: "100% Midwestern beef", price: "$30.99" },
+                { label: "USDA Prime", description: "100% Midwestern beef", price: "$34.99" },
               ]}
               image="/images/pricing-images/ribroast.webp"
               imageAlt="Standing rib roast"
             />
+            <div className="col-span-full space-y-3 bg-white p-4 font-serif text-sm leading-6 text-neutral-800 sm:p-6 sm:text-base">
+              <p>
+                We sell our standing rib roasts two ways. With a <strong>Traditional Standing Rib Roast</strong>,
+                the bones are left attached. For our <strong>Easy-Carve Standing Rib Roast</strong>, our skilled
+                butchers trim each roast to perfection, carve the ribs back, and tie them back on. You get the benefits of cooking
+                bone-in with easier carving.
+              </p>
+              <p>
+                A whole standing rib roast is 7 bones. We also cut 5-bone, 4-bone, 3-bone, and 2-bone roasts.
+                Each bone serves approximately 2 people. <strong>Indicate below how many bones you would like to pre-order.</strong>
+              </p>
+              <p>
+                <strong>Seasoned or Unseasoned.</strong> We can season your standing rib roast with our Signature Seasoning upon request.
+              </p>
+            </div>
             <div className="min-w-0">
             <section className="border border-[#b8aa97] bg-[#faf8f3] p-4 sm:p-6">
               <div className="mb-4 flex flex-wrap items-end justify-between gap-4 border-b border-[#b8aa97] pb-3">
@@ -232,7 +230,7 @@ export default function RoastReservationsClient({ products, initialStoreLocation
                   <h2 className="font-heading text-lg font-bold uppercase tracking-[0.12em]">Your Roasts</h2>
                   <p className="mt-1 font-heading text-[10px] font-bold uppercase tracking-[0.24em] text-neutral-600">{selectedCount} roast{selectedCount === 1 ? "" : "s"}</p>
                 </div>
-                <button type="button" onClick={openPicker} disabled={!ordering.isOpen || availablePairs.length === 0} className="inline-flex cursor-pointer items-center gap-2 bg-neutral-950 px-4 py-3 font-heading text-xs font-bold uppercase tracking-[0.13em] text-white transition hover:bg-neutral-700 disabled:cursor-not-allowed disabled:opacity-50">
+                <button type="button" onClick={openPicker} disabled={!ordering.isOpen || !hasAvailableRoasts} className="inline-flex cursor-pointer items-center gap-2 bg-neutral-950 px-4 py-3 font-heading text-xs font-bold uppercase tracking-[0.13em] text-white transition hover:bg-neutral-700 disabled:cursor-not-allowed disabled:opacity-50">
                   <Plus aria-hidden="true" className="h-4 w-4" /> Add A Standing Rib Roast
                 </button>
               </div>
@@ -242,10 +240,10 @@ export default function RoastReservationsClient({ products, initialStoreLocation
                   <Image src="/images/hand-drawn/rib-roast_full.optimized-b724a6b844.webp" alt="Standing rib roast on butcher paper" width={360} height={240} className="mb-3 h-36 w-64 object-contain mix-blend-multiply sm:h-40" />
                   <h3 className="font-serif text-xl font-bold uppercase tracking-[0.05em]">Ready To Build Your Roast?</h3>
                   <p className="mt-1 font-serif text-sm text-neutral-600">Choose your size, grade, and quantity to get started.</p>
-                  <button type="button" onClick={openPicker} disabled={!ordering.isOpen || availablePairs.length === 0} className="mt-5 inline-flex cursor-pointer items-center gap-2 bg-neutral-950 px-6 py-3 font-heading text-xs font-bold uppercase tracking-[0.16em] text-white transition hover:bg-neutral-700 disabled:cursor-not-allowed disabled:opacity-50">
+                  <button type="button" onClick={openPicker} disabled={!ordering.isOpen || !hasAvailableRoasts} className="mt-5 inline-flex cursor-pointer items-center gap-2 bg-neutral-950 px-6 py-3 font-heading text-xs font-bold uppercase tracking-[0.16em] text-white transition hover:bg-neutral-700 disabled:cursor-not-allowed disabled:opacity-50">
                     <Plus aria-hidden="true" className="h-4 w-4" /> Add A Standing Rib Roast
                   </button>
-                  {availablePairs.length === 0 && <p className="mt-4 max-w-sm font-serif text-xs text-amber-900">Reservation availability is being updated. Please check back soon.</p>}
+                  {!hasAvailableRoasts && <p className="mt-4 max-w-sm font-serif text-xs text-amber-900">Reservation availability is being updated. Please check back soon.</p>}
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -255,7 +253,7 @@ export default function RoastReservationsClient({ products, initialStoreLocation
                     const max = variation.stockQuantity ?? item.quantity;
                     return (
                       <div key={`${item.variationId}-${item.easyCarve}`} className="flex flex-wrap items-center justify-between gap-4 border border-[#d8cec0] bg-white p-4 sm:px-5">
-                        <div><h3 className="font-heading text-base font-bold uppercase">{product.name}</h3><p className="mt-1 font-serif text-sm text-neutral-600">{[variation.grade, variation.seasoning, item.easyCarve ? "Easy Carve" : null].filter(Boolean).join(" / ")}</p></div>
+                        <div><h3 className="font-heading text-base font-bold uppercase">{product.name}</h3><p className="mt-1 font-serif text-sm text-neutral-600">{[variation.grade, variation.seasoning, item.easyCarve ? "Easy Carve" : "Traditional"].filter(Boolean).join(" / ")}</p></div>
                         <div className="flex items-center gap-2">
                           <button type="button" aria-label={`Decrease ${product.name} ${variation.grade} quantity`} disabled={item.quantity <= 1} onClick={() => updateQuantity(variation, item.quantity - 1, item.easyCarve)} className="grid h-10 w-10 cursor-pointer place-items-center border border-[#2d2d2d] disabled:cursor-not-allowed disabled:opacity-35"><Minus aria-hidden="true" className="h-4 w-4" /></button>
                           <input aria-label={`Quantity for ${product.name} ${variation.grade}`} type="number" min={1} max={max} value={item.quantity} onChange={event => updateQuantity(variation, Number(event.target.value), item.easyCarve)} className="h-10 w-16 border border-[#2d2d2d] bg-white text-center font-heading text-base font-bold" />
@@ -270,43 +268,49 @@ export default function RoastReservationsClient({ products, initialStoreLocation
 
               {pickerOpen && (
                 <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/60 pb-[env(safe-area-inset-bottom)] sm:items-center sm:p-6" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setPickerOpen(false); }}>
-                  <section ref={modalRef} role="dialog" aria-modal="true" aria-labelledby="roast-picker-title" className="w-full border-2 border-neutral-950 bg-[#faf8f3] p-6 sm:max-w-lg">
+                  <section ref={modalRef} role="dialog" aria-modal="true" aria-labelledby="roast-picker-title" aria-describedby="roast-picker-help" className="max-h-[calc(100dvh_-_env(safe-area-inset-bottom))] w-full overflow-y-auto overscroll-contain border-2 border-neutral-950 bg-[#faf8f3] p-4 sm:max-h-[calc(100dvh_-_3rem)] sm:max-w-3xl sm:p-6">
                     <div className="flex items-center justify-between gap-4">
                       <h2 id="roast-picker-title" className="text-lg font-black uppercase tracking-[0.12em]">Add a Standing Rib Roast</h2>
                       <button type="button" onClick={() => setPickerOpen(false)} aria-label="Close roast picker" className="grid h-10 w-10 cursor-pointer place-items-center"><X aria-hidden="true" className="h-5 w-5" /></button>
                     </div>
+                    <p id="roast-picker-help" className="mt-1 text-sm text-neutral-700">Choose one option in each required group.</p>
                     <div className="mt-5 space-y-4">
-                      <label className="block text-xs font-bold uppercase tracking-[0.1em]">Cut
-                        <select aria-describedby="roast-size-help" value={pickerProductId} onChange={event => changePickerProduct(Number(event.target.value))} className="mt-2 block w-full border border-neutral-950 bg-white px-3 py-3 text-sm font-normal normal-case tracking-normal">
-                          {sortedProducts.map(product => <option key={product.id} value={product.id}>{product.name}</option>)}
-                        </select>
-                        <span id="roast-size-help" className="mt-2 block font-body text-xs font-normal normal-case tracking-normal text-neutral-600">Click above to select other sizes.</span>
-                      </label>
-                      <label className="block text-xs font-bold uppercase tracking-[0.1em]">Grade
-                        <select aria-describedby="roast-grade-help" value={pickerVariation?.grade ?? ""} onChange={event => changePickerGrade(event.target.value)} className="mt-2 block w-full border border-neutral-950 bg-white px-3 py-3 text-sm font-normal normal-case tracking-normal">
-                          {pickerGrades.map(grade => {
-                            const available = pickerVariations.some(variation => variation.grade === grade && variationAvailable(variation));
-                            return <option key={grade} value={grade} disabled={!available}>{grade}{!available ? " (Unavailable)" : ""}</option>;
-                          })}
-                        </select>
-                        <span id="roast-grade-help" className="mt-2 block font-body text-xs font-normal normal-case tracking-normal text-neutral-600">Click above to select another grade.</span>
-                      </label>
-                      {pickerSeasonings.length > 0 && <label className="block text-xs font-bold uppercase tracking-[0.1em]">Seasoning
-                        <select value={pickerVariation?.seasoning ?? ""} onChange={event => {
-                          const next = seasoningVariations.find(variation => variation.seasoning === event.target.value);
-                          setPickerVariationId(next?.id ?? "");
-                        }} className="mt-2 block w-full border border-neutral-950 bg-white px-3 py-3 text-sm font-normal normal-case tracking-normal">
-                          {pickerSeasonings.map(seasoning => <option key={seasoning} value={seasoning} disabled={!seasoningVariations.some(variation => variation.seasoning === seasoning && variationAvailable(variation))}>{seasoning}</option>)}
-                        </select>
-                      </label>}
-                      <label className="flex items-center gap-3 border-t border-[#b8aa97] pt-4 text-sm font-bold">
-                        <input type="checkbox" checked={pickerEasyCarve} onChange={event => changeEasyCarve(event.target.checked)} className="h-5 w-5 accent-[#9d321e]" />
-                        Easy Carve
-                      </label>
+                      <ReservationChoiceTiles title="Size" name="roast-size" value={pickerProductId} onChange={id => {
+                        setPickerProductId(id);
+                        setPickerCarving(null);
+                        setPickerGrade(null);
+                        setPickerSeasoning(null);
+                      }} choices={sortedProducts.map(product => {
+                        const bones = roastBoneCount(product.name);
+                        return { value: product.id, label: bones ? `${bones} Bone` : product.name, icon: Beef, unavailable: !product.variations.some(variationAvailable) };
+                      })} />
+                      <ReservationChoiceTiles title="Carving style" name="roast-carving" value={pickerCarving} onChange={carving => {
+                        setPickerCarving(carving);
+                        setPickerGrade(null);
+                        setPickerSeasoning(null);
+                      }} choices={[
+                        { value: "traditional", label: "Traditional", icon: ChefHat, unavailable: !sizeVariations.some(variation => variation.easyCarve !== true && variationAvailable(variation)) },
+                        { value: "easy-carve", label: "Easy Carve", icon: Scissors, unavailable: !sizeVariations.some(variation => variation.easyCarve !== false && variationAvailable(variation)) },
+                      ]} />
+                      <ReservationChoiceTiles title="Grade" name="roast-grade" value={pickerGrade} onChange={grade => {
+                        setPickerGrade(grade);
+                        setPickerSeasoning(null);
+                      }} choices={pickerGrades.map(grade => ({
+                        value: grade, label: grade, icon: Award,
+                        unavailable: !gradeVariations.some(variation => variation.grade === grade && variationAvailable(variation)),
+                      }))} />
+                      {requiresSeasoning && (
+                        <ReservationChoiceTiles title="Seasoning" name="roast-seasoning" value={pickerSeasoning} onChange={setPickerSeasoning}
+                          choices={pickerSeasonings.map(seasoning => ({
+                            value: seasoning, label: seasoning === "None" ? "No seasoning" : seasoning,
+                            icon: seasoning === "Seasoned" ? Sparkles : Beef,
+                            unavailable: !seasoningVariations.some(variation => (variation.seasoning ?? "None") === seasoning && variationAvailable(variation)),
+                          }))} />
+                      )}
                     </div>
                     <div className="mt-6 grid grid-cols-2 gap-3">
                       <button type="button" onClick={() => setPickerOpen(false)} className="cursor-pointer border border-neutral-950 px-4 py-3 text-xs font-black uppercase tracking-[0.12em]">Cancel</button>
-                      <button type="button" onClick={addRoast} disabled={!ordering.isOpen || !pickerPairAvailable} className="cursor-pointer bg-neutral-950 px-4 py-3 text-xs font-black uppercase tracking-[0.12em] text-white disabled:cursor-not-allowed disabled:opacity-40">Add Roast</button>
+                      <button type="button" onClick={addRoast} disabled={!ordering.isOpen || !pickerProduct || !pickerVariation} className="cursor-pointer bg-neutral-950 px-4 py-3 text-xs font-black uppercase tracking-[0.12em] text-white disabled:cursor-not-allowed disabled:opacity-40">Add Roast</button>
                     </div>
                   </section>
                 </div>
@@ -343,7 +347,8 @@ export default function RoastReservationsClient({ products, initialStoreLocation
                 </label>
               </div>
               {error && <p role="alert" className="mt-5 border border-red-700 bg-red-50 p-3 text-sm text-red-900">{error}</p>}
-              <button type="submit" disabled={!ordering.isOpen || isSubmitting || items.length === 0} className="mt-6 w-full bg-[#9d321e] px-5 py-4 font-heading text-xs font-bold uppercase tracking-[0.16em] text-white transition hover:bg-[#762415] disabled:cursor-not-allowed disabled:opacity-50">{isSubmitting ? "Submitting Reservation..." : "Reserve My Roasts"}</button>
+              {sampleCatalog && <p className="mt-4 text-sm text-neutral-700">Local preview with sample inventory. Reservations are disabled for these items.</p>}
+              <button type="submit" disabled={sampleCatalog || !ordering.isOpen || isSubmitting || items.length === 0} className="mt-6 w-full bg-[#9d321e] px-5 py-4 font-heading text-xs font-bold uppercase tracking-[0.16em] text-white transition hover:bg-[#762415] disabled:cursor-not-allowed disabled:opacity-50">{isSubmitting ? "Submitting Reservation..." : "Reserve My Roasts"}</button>
               <p className="mt-4 font-serif text-xs leading-5 text-neutral-600">No payment is collected online. Your reservation will be sent directly to our meat department for preparation.</p>
             </aside>
           </form>

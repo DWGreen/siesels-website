@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Image from "next/image";
-import { CalendarDays, Clock, MapPin } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import InteriorHero from "@/components/sections/InteriorHero";
@@ -12,60 +13,67 @@ export const metadata: Metadata = {
 };
 
 type EventItem = {
-  eyebrow?: string;
   title: string;
-  date?: string;
-  time?: string;
-  schedules?: {
-    date: string;
-    time: string;
-    location: string;
-  }[];
-  description: string;
-  image: string;
-  imageAlt: string;
+  date: string;
+  dateLabel: string;
+  description: ReactNode;
+  image: { src: string; alt: string };
 };
 
 const events: EventItem[] = [
   {
-    eyebrow: "Tasting 1",
-    title: "TURDUCKEN TASTING",
-    date: "Saturday, November 7th, 2026",
-    time: "11:00 AM - 3:00 PM",
-    description:
-      "Our turducken roll layers boneless chicken, duck, and turkey into one delicious holiday centerpiece. Handmade in-house by our skilled butchers, it brings together three savory favorites.",
-    image: "/images/events/turducken_1.optimized-7eed653941.webp",
-    imageAlt: "Sliced turducken roll showing layers of turkey, duck, chicken, and stuffing",
+    title: "Our Signature Smoked Hams",
+    date: "2026-12-12",
+    image: { src: "/images/events/smoked_ham_event.optimized-a1a586bacb.webp", alt: "Sliced smoked ham garnished with oranges, blueberries, and greens" },
+    dateLabel: "Saturday, December 12, 2026",
+    description: (
+      <>
+        <strong>Come taste our signature holiday favorite!</strong> We start with a premium Kruse bone-in ham, hand score it,
+        and double smoke it in our own smokers for deep, smoky flavor and a tender, juicy bite. Join us for a sample and
+        discover what makes this <strong>Iowa Meat Farms and Siesel’s Meats signature exclusive</strong> a delicious centerpiece
+        for your holiday table.
+      </>
+    ),
   },
   {
-    eyebrow: "Tasting 2",
-    title: "SIESEL’S DOUBLE SMOKED HAM TASTING",
-    date: "Sunday, November 8th, 2026",
-    time: "11:00 AM - 3:00 PM",
-    description:
-      "Our Siesel’s Signature Double Smoked Ham starts with a premium bone-in Kruse ham, hand-scored and slow-smoked in our in-house smoker. The result is a juicy interior and a smoky, naturally glazed exterior. We’ll sample it with our famous homemade potato salad. Bring home this delicious centerpiece for your holiday table!",
-    image: "/images/events/smoked_ham.optimized-df35a8e839.webp",
-    imageAlt: "Double smoked ham with a scored exterior",
+    title: "Our Signature Smoked Turkeys",
+    date: "2026-12-13",
+    image: { src: "/images/events/smoked_turkey_event.optimized-ada442e447.webp", alt: "Whole smoked turkey on a platter with apples and herbs" },
+    dateLabel: "Sunday, December 13, 2026",
+    description: (
+      <>
+        <strong>Stop by for a taste of our own smoked turkey!</strong> Enjoy the savory, smoky flavor that makes this holiday
+        favorite something special. Whether you’re planning a traditional family dinner or adding variety to your holiday
+        buffet, come sample a delicious centerpiece worthy of your celebration.
+      </>
+    ),
   },
   {
-    eyebrow: "Tasting 3",
-    title: "DIESTEL TURKEY SAMPLING",
-    date: "Saturday ,November 14, 2026",
-    time: "11:00 AM - 3:00 PM",
-    description:
-      "Join us for a taste of tender, juicy Diestel turkey, roasted to a beautiful golden brown and served with creamy garlic mashed potatoes and rich, savory gravy. It’s a delicious preview of your holiday feast!",
-    image: "/images/events/diestelTurkey.optimized-8a213e6cd4.webp",
-    imageAlt: "Sliced roasted turkey breast on a wooden cutting board",
+    title: "Our Signature Famous Dips",
+    date: "2026-12-19",
+    image: { src: "/images/events/dipping_sauce_event.optimized-338302ae9e.webp", alt: "Bowl of dip served with crackers, toast, and vegetables" },
+    dateLabel: "Saturday, December 19, 2026",
+    description: (
+      <>
+        <strong>Take a dip into delicious holiday entertaining!</strong> Join us to sample our signature handmade dips,
+        featuring favorites like <strong>French onion, buffalo, jalapeño artichoke, and feta cheese</strong>. Perfect with chips,
+        crackers, fresh vegetables, or bread, these flavorful favorites make an inviting start to any gathering. Come taste
+        and find your favorite for the holidays!
+      </>
+    ),
   },
-   {
-    eyebrow: "Tasting 4",
-    title: "CHARCUTERIE FOR THE HOLIDAYS!",
-   date: "Sunday, November 15, 2026",
-        time: "11:00 AM - 3:00 PM",
-    description:
-      "Join us for a festive sampling of everything you need to create an amazing holiday board: artisan cheeses, premium cured meats, an olive medley, dried fruit, gourmet jams, and more. Discover your favorites and make holiday entertaining delicious!",
-    image: "/images/events/charcuterie_1.optimized-25ca3d1b23.webp",
-    imageAlt: "Charcuterie board with cured meats, cheeses, crackers, grapes, and preserves",
+  {
+    title: "Our Signature Baked Beans and Potato Salad",
+    date: "2026-12-20",
+    image: { src: "/images/events/potato_salad_event.optimized-05b382cecc.webp", alt: "Bowl of herb-dressed baby potatoes" },
+    dateLabel: "Sunday, December 20, 2026",
+    description: (
+      <>
+        <strong>Come taste two of our famous deli favorites!</strong> Join us to sample <strong>our handmade potato salad and
+        baked beans</strong>, made with care and full of homemade flavor. These classic sides pair beautifully with our smoked
+        hams, smoked turkeys, and your favorite meats. Stop by for a taste and let our deli help complete your holiday meal!
+      </>
+    ),
   },
 ];
 
@@ -98,78 +106,37 @@ export default function EventsPage() {
 
           <div className="grid gap-2 bg-white px-2 pb-2">
             {events.map((event, index) => (
-              <article key={event.title}>
-                <div className="grid w-full items-stretch gap-2 lg:min-h-[430px] lg:grid-cols-2">
-                  <div
-                    className={`relative min-h-[280px] overflow-hidden sm:min-h-[360px] lg:min-h-full ${
-                      index % 2 === 1 ? "lg:order-2" : ""
-                    }`}
-                  >
-                    <Image
-                      src={event.image}
-                      alt={event.imageAlt}
-                      fill
-                      sizes="(min-width: 1024px) 50vw, 100vw"
-                      className="object-cover transition-transform duration-700 hover:scale-[1.02]"
-                    />
-                  </div>
-
-                  <div
-                    className={`flex items-center px-6 py-12 sm:px-10 lg:px-16 lg:py-16 ${
-                      index % 2 === 0 ? "bg-[#f4f1eb]" : "bg-white"
-                    }`}
-                  >
-                    <div className="max-w-xl">
-                      {event.schedules && event.schedules.length > 0 ? (
-                        <div className="mb-6 space-y-4 font-heading text-sm font-bold uppercase tracking-[0.12em] text-brand-wood">
-                          {event.schedules.map((schedule) => (
-                            <div key={`${schedule.date}-${schedule.location}`}>
-                              <div className="flex flex-wrap gap-x-6 gap-y-2">
-                                <span className="flex items-center gap-2">
-                                  <CalendarDays aria-hidden="true" className="size-5" />
-                                  {schedule.date}
-                                </span>
-                                <span className="flex items-center gap-2">
-                                  <Clock aria-hidden="true" className="size-5" />
-                                  {schedule.time}
-                                </span>
-                              </div>
-                              <div className="mt-2 flex items-center gap-2">
-                                <MapPin aria-hidden="true" className="size-5" />
-                                {schedule.location}
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <div className="mb-6 flex flex-wrap gap-x-6 gap-y-3 font-heading text-sm font-bold uppercase tracking-[0.12em] text-brand-wood">
-                          {event.date ? (
-                            <span className="flex items-center gap-2">
-                              <CalendarDays aria-hidden="true" className="size-5" />
-                              {event.date}
-                            </span>
-                          ) : null}
-                          {event.time ? (
-                            <span className="flex items-center gap-2">
-                              <Clock aria-hidden="true" className="size-5" />
-                              {event.time}
-                            </span>
-                          ) : null}
-                        </div>
-                      )}
-                      {event.eyebrow ? (
-                        <p className="mb-3 font-heading text-xs font-bold uppercase tracking-[0.2em] text-brand-wood sm:text-sm">
-                          {event.eyebrow}
-                        </p>
-                      ) : null}
-                      <h3 className="font-barlow text-4xl font-bold uppercase leading-tight text-brand-black sm:text-5xl">
-                        {event.title}
-                      </h3>
-                      <div className="my-6 h-0.5 w-16 bg-brand-wood" />
-                      <p className="font-body text-base leading-8 text-brand-black/75 sm:text-lg">
-                        {event.description}
-                      </p>
-                    </div>
+              <article key={event.date} className="grid w-full items-stretch gap-2 lg:min-h-[430px] lg:grid-cols-2">
+                <div
+                  className={`relative min-h-[280px] overflow-hidden sm:min-h-[360px] lg:min-h-full ${
+                    index % 2 === 1 ? "lg:order-2" : ""
+                  }`}
+                >
+                  <Image
+                    src={event.image.src}
+                    alt={event.image.alt}
+                    fill
+                    sizes="(min-width: 1024px) 50vw, 100vw"
+                    className="object-cover transition-transform duration-700 hover:scale-[1.02]"
+                  />
+                </div>
+                <div
+                  className={`flex items-center px-6 py-12 sm:px-10 lg:px-16 lg:py-16 ${
+                    index % 2 === 0 ? "bg-[#f4f1eb]" : "bg-white"
+                  }`}
+                >
+                  <div className="max-w-xl">
+                    <time dateTime={event.date} className="mb-6 flex items-center gap-2 font-heading text-sm font-bold uppercase tracking-[0.12em] text-brand-wood">
+                      <CalendarDays aria-hidden="true" className="size-5 shrink-0" />
+                      {event.dateLabel}
+                    </time>
+                    <h3 className="font-barlow text-4xl font-bold uppercase leading-tight text-brand-black sm:text-5xl">
+                      {event.title}
+                    </h3>
+                    <div aria-hidden="true" className="my-6 h-0.5 w-16 bg-brand-wood" />
+                    <p className="font-body text-base leading-8 text-brand-black/75 sm:text-lg">
+                      {event.description}
+                    </p>
                   </div>
                 </div>
               </article>

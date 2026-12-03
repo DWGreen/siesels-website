@@ -1,7 +1,8 @@
 import HolidayOrderingClosed from "@/components/reservations/HolidayOrderingClosed";
-import { publicHolidayOrderingClosed } from "@/config/reservationAvailability";
+import { localHolidayOrderingEnabled, publicHolidayOrderingClosed } from "@/config/reservationAvailability";
 import ReservationStoreDialog from "@/components/reservations/ReservationStoreDialog";
 import { getReservationStoreLocation } from "@/data/storeLocations";
+import { localRoastProducts } from "@/data/localHolidayReservationProducts";
 import type { Metadata } from "next";
 import RoastReservationsClient from "@/components/roast-reservations/RoastReservationsClient";
 import { getRoastReservationProducts } from "@/services/roastReservations";
@@ -26,5 +27,7 @@ export default async function RoastReservationsPage({ searchParams }: { searchPa
     );
   }
   const products = await getRoastReservationProducts(store?.id);
-  return <RoastReservationsClient key={store?.id ?? "legacy"} products={products} initialStoreLocationId={store?.id} />;
+  const sampleCatalog = localHolidayOrderingEnabled && !products.some(product =>
+    product.variations.some(variation => variation.inStock && variation.stockManaged && (variation.stockQuantity ?? 0) > 0));
+  return <RoastReservationsClient key={store.id} products={sampleCatalog ? localRoastProducts : products} initialStoreLocationId={store.id} sampleCatalog={sampleCatalog} />;
 }

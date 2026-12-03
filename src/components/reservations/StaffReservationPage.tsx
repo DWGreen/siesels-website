@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { StaffReservationProvider } from "./StaffReservationContext";
 import TurkeyLayout from "@/app/turkey-reservations/layout";
 import TurkeyBreastLayout from "@/app/turkey-breast-reservations/layout";
@@ -8,7 +9,7 @@ import TurkeyBreastClient from "@/components/turkey-breast-reservations/TurkeyBr
 import HamClient from "@/components/ham-reservations/HamReservationsClient";
 import RoastClient from "@/components/roast-reservations/RoastReservationsClient";
 import ReservationStoreDialog from "./ReservationStoreDialog";
-import { getReservationStoreLocation, type ReservationType } from "@/data/storeLocations";
+import { getReservationStoreLocation, staffReservationPages, type ReservationType } from "@/data/storeLocations";
 import { getStaffTurkeyPassword, isStaffTurkeyAuthenticated } from "@/lib/staffTurkeyAuth";
 import { getTurkeyReservationProducts } from "@/services/turkeyReservations";
 import { getHamReservationProducts } from "@/services/hamReservations";
@@ -19,6 +20,7 @@ const layouts = { turkey: TurkeyLayout, "turkey-breast": TurkeyBreastLayout, ham
 export type StaffPageParams = { searchParams: Promise<{ store?: string; error?: string }> };
 
 export default async function StaffReservationPage({ type, searchParams }: StaffPageParams & { type: ReservationType }) {
+  if (!staffReservationPages.includes(type)) notFound();
   const params = await searchParams;
   const store = getReservationStoreLocation(params.store);
   const Layout = layouts[type];

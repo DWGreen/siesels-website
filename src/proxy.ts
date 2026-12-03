@@ -14,6 +14,15 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     "/gift-cards/:path*",
+    "/turkey-reservations/:path*",
+    "/turkey-breast-reservations/:path*",
+    "/api/turkey-reservations/:path*",
+    "/api/turkey-breast-reservations/:path*",
+    "/ham-reservations/:path*",
+    "/roast-reservations/:path*",
+    "/turducken/:path*",
+    "/api/ham-reservations/:path*",
+    "/api/roast-reservations/:path*",
     "/sandwiches/:path*",
     "/cooking/:path*",
     "/recipes/:path*",

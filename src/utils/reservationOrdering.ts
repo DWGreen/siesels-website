@@ -1,11 +1,11 @@
-import { reservationOrderingWindows, reservationPickupWindows, ReservationOrderingWindow, ReservationType } from "@/data/storeLocations";
-import { publicHolidayOrderingClosed, holidayOrderingClosedMessage } from "@/config/reservationAvailability";
+import { reservationOrderingWindows, reservationPickupWindows, publicReservationPages, ReservationOrderingWindow, ReservationType } from "@/data/storeLocations";
+import { publicHolidayOrderingClosed, holidayOrderingClosedMessage, localHolidayOrderingEnabled } from "@/config/reservationAvailability";
 
 export function getPublicReservationOrderingStatus(type: ReservationType, now = new Date()) {
-  if (publicHolidayOrderingClosed) {
+  if (publicHolidayOrderingClosed || !publicReservationPages.includes(type)) {
     return { isOpen: false, message: holidayOrderingClosedMessage };
   }
-  return getReservationOrderingStatus(type, now);
+  return localHolidayOrderingEnabled && (type === "ham" || type === "roast") ? { isOpen: true, message: null } : getReservationOrderingStatus(type, now);
 }
 
 function validDate(date: string | null) {
@@ -68,6 +68,9 @@ export function getReservationPickupDateBounds(
   }).formatToParts(now);
   const part = (name: string) => parts.find(entry => entry.type === name)?.value;
   const today = `${part("year")}-${part("month")}-${part("day")}`;
+  if (localHolidayOrderingEnabled && (type === "roast" || type === "ham") && window === reservationPickupWindows[type]) {
+    return { minDate: today };
+  }
   if (!validWindow(window)) {
     return { minDate: "9999-12-31", maxDate: "0001-01-01" };
   }

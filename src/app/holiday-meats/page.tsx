@@ -1,3 +1,4 @@
+import { publicReservationPages, reservationPagePaths } from "@/data/storeLocations";
 import type { Metadata } from "next";
 import HolidayMeatCards from "@/components/holiday-meats/HolidayMeatCards";
 import Header from "@/components/layout/Header";
@@ -8,41 +9,46 @@ import HolidayOrderingClosed from "@/components/reservations/HolidayOrderingClos
 
 export const metadata: Metadata = {
   title: "Holiday Meats | Siesel's Meats",
-  description: "Explore holiday turkey, ham, turkey breast, standing rib roast, and turducken at Siesel's Meats.",
+  description: "Explore holiday ham, standing rib roast, and turducken at Siesel's Meats.",
 };
 
 const holidayMeats = [
   {
     title: "Turkey",
-    href: "/turkey-reservations",
+    type: "turkey",
+    href: reservationPagePaths["turkey"],
     image: "/images/holiday-meats/turkey_with_logo.optimized-469a6c3aac.webp",
     description: "Whole turkeys, fresh and premium quality, perfect for your holiday table.",
   },
   {
     title: "Ham",
-    href: "/ham-reservations",
+    type: "ham",
+    href: reservationPagePaths["ham"],
     image: "/images/holiday-meats/ham_with_logo.optimized-0e9e46eecf.webp",
     description: "Traditional and specialty hams, ready to make your holiday meal special.",
   },
   {
     title: "Standing Rib Roast",
-    href: "/roast-reservations",
+    type: "roast",
+    href: reservationPagePaths["roast"],
     image: "/images/holiday-meats/roast_with_logo.optimized-b06f0fc7b2.webp",
     description: "Premium bone-in rib roasts for an impressive and unforgettable holiday meal.",
   },
   {
     title: "Turkey Breast",
-    href: "/turkey-breast-reservations",
+    type: "turkey-breast",
+    href: reservationPagePaths["turkey-breast"],
     image: "/images/holiday-meats/breast_with_logo.optimized-b9d4d43afd.webp",
     description: "Tender and flavorful turkey breasts, a delicious option for smaller gatherings.",
   },
   {
     title: "Turducken",
-    href: "/turducken",
+    type: "turducken",
+    href: reservationPagePaths["turducken"],
     image: "/images/holiday-meats/turducken_logo.optimized-a07bff5e2f.webp",
     description: "A turkey, duck, and chicken centerpiece for your holiday table. Call your store to order.",
   },
-];
+] as const;
 
 export default function HolidayMeatsPage() {
   return (
@@ -66,10 +72,10 @@ export default function HolidayMeatsPage() {
               </p>
               <h2 className="mt-3 font-heading text-4xl font-bold uppercase tracking-[0.08em] sm:text-5xl">The Holiday Table</h2>
               <p className="mx-auto mt-3 max-w-xl font-serif text-base leading-6 text-neutral-700 sm:text-lg">
-                From whole turkeys to premium roasts, reserve the perfect centerpiece for your holiday meal.
+                Explore holiday hams, standing rib roasts, and turducken for your holiday table.
               </p>
             </header>
-            <HolidayMeatCards meats={holidayMeats} orderingClosed={publicHolidayOrderingClosed} />
+            <HolidayMeatCards meats={holidayMeats.filter(meat => publicReservationPages.includes(meat.type))} orderingClosed={publicHolidayOrderingClosed} />
           </div>
         </div>
       </main>

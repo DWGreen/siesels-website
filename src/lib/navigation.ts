@@ -1,3 +1,5 @@
+import { publicReservationPages, reservationPagePaths } from "@/data/storeLocations";
+
 export interface NavItem {
   label: string;
   href: string;
@@ -27,13 +29,17 @@ export const rightNavItems: NavItem[] = [
   { label: "About", href: "/about" },
 ];
 
+const reservationLabels = {
+  turkey: "Turkey Reservations",
+  "turkey-breast": "Turkey Breast Reservations",
+  ham: "Ham Reservations",
+  roast: "Roast Reservations",
+  turducken: "Turduckens",
+};
+
 export const footerNavItems: NavItem[] = [
   { label: "Specials", href: "/specials" },
-  { label: "Turkey Reservations", href: "/turkey-reservations" },
-  { label: "Ham Reservations", href: "/ham-reservations" },
-  { label: "Turkey Breast Reservations", href: "/turkey-breast-reservations" },
-  { label: "Roast Reservations", href: "/roast-reservations" },
-  { label: "Turduckens", href: "/turducken" },
+  ...publicReservationPages.map(type => ({ label: reservationLabels[type], href: reservationPagePaths[type] })),
   { label: "Party Platters", href: "/party-platters" },
   //{ label: "Order Sandwiches Online", href: "/sandwiches" },
   //{ label: "Gift Cards", href: "/gift-cards" },

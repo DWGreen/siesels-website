@@ -1,5 +1,7 @@
 "use client";
 
+import { staffReservationPickupWindow } from "@/data/storeLocations";
+
 import ReservationPricingPanel from "@/components/reservations/ReservationPricingPanel";
 import CollectionNotice from "@/components/privacy/CollectionNotice";
 
@@ -39,7 +41,7 @@ export default function TurkeyBreastReservationsClient({ products: parentProduct
   const router = useRouter();
   const publicOrdering = useReservationOrdering(reservationType);
   const ordering = staff ? { isOpen: true, message: "Staff holiday reservations" } : publicOrdering;
-  const pickupDateBounds = getReservationPickupDateBounds(reservationType);
+  const pickupDateBounds = getReservationPickupDateBounds(reservationType, undefined, staff ? staffReservationPickupWindow : undefined);
   const [pickupDate, setPickupDate] = useState("");
   const [storeLocationId, setStoreLocationId] = useState(initialStoreLocationId ?? "");
   const [firstName, setFirstName] = useState("");

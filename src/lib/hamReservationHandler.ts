@@ -1,7 +1,7 @@
 import { isSameOriginRequest, isStaffTurkeyAuthenticated } from "@/lib/staffTurkeyAuth";
 import { normalizeReservationPhone, RESERVATION_PHONE_ERROR } from "@/utils/reservationPhone";
 import { NextResponse } from "next/server";
-import { getReservationStoreLocation } from "@/data/storeLocations";
+import { staffReservationPages, staffReservationPickupWindow, getReservationStoreLocation } from "@/data/storeLocations";
 import { readStoreApiSession, writeStoreApiSession } from "@/lib/storeApiSession";
 import { callStoreApi, StoreApiError, StoreApiSession } from "@/lib/wooCommerceStoreApi";
 import { getHamReservationProducts, validateHamReservationLines } from "@/services/hamReservations";
@@ -15,6 +15,7 @@ export function createHamReservationHandler(options: { staff?: boolean } = {}) {
   }
 
   return async function POST(request: Request) {
+    if (options.staff && !staffReservationPages.includes("ham")) return NextResponse.json({ message: "Not found." }, { status: 404 });
     if (options.staff && (!isSameOriginRequest(request) || !await isStaffTurkeyAuthenticated())) {
       return NextResponse.json({ message: "Sign in to staff ordering before placing a reservation." }, { status: 401 });
     }
@@ -31,7 +32,7 @@ export function createHamReservationHandler(options: { staff?: boolean } = {}) {
       const phone = normalizeReservationPhone(body.customer?.phone);
       const notes = typeof body.notes === "string" ? body.notes.trim() : "";
       const items: Array<{ productId: number; variationId: number; quantity: number }> = Array.isArray(body.items) ? body.items : [];
-      if (!isReservationPickupDateAllowed("ham", pickupDate)) {
+      if (!isReservationPickupDateAllowed("ham", pickupDate, undefined, options.staff ? staffReservationPickupWindow : undefined)) {
         return respond({ message: "Choose a pickup date within the current reservation window." }, 400, session);
       }
       if (!store || !firstName || !lastName || (email !== "" && !/^\S+@\S+\.\S+$/.test(email))) {
@@ -43,7 +44,7 @@ export function createHamReservationHandler(options: { staff?: boolean } = {}) {
       if (Buffer.byteLength(notes, "utf8") > 2000) {
         return respond({ message: "Reservation notes must be 500 characters or fewer." }, 400, session);
       }
-      if (!items.length || items.length > 100 || items.some(item => !item || !Number.isInteger(item.productId) || !Number.isInteger(item.variationId) || !Number.isInteger(item.quantity) || item.quantity < 1)) {
+      if (!items.length || items.length > 100 || items.some(item => !item || !Number.isInteger(item.productId) || item.productId < 1 || !Number.isInteger(item.variationId) || item.variationId < 1 || !Number.isInteger(item.quantity) || item.quantity < 1)) {
         return respond({ message: "Choose valid ham options and quantities." }, 400, session);
       }
       const products = await getHamReservationProducts(store.id);

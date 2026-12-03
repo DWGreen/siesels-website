@@ -1,5 +1,7 @@
 "use client";
 
+import { staffReservationPickupWindow } from "@/data/storeLocations";
+
 import ReservationPricingPanel from "@/components/reservations/ReservationPricingPanel";
 import CollectionNotice from "@/components/privacy/CollectionNotice";
 
@@ -10,24 +12,21 @@ import { useAccessibleModal } from "@/hooks/useAccessibleModal";
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { Minus, Plus, X } from "lucide-react";
+import { Drumstick, Minus, Plus, Scale, SlidersHorizontal, X } from "lucide-react";
 import { UNTRACKED_HAM_QUANTITY_LIMIT, type HamReservationProduct, type HamReservationVariation } from "@/services/hamReservations";
 import { reservationStoreLocations } from "@/data/storeLocations";
 import ReservationArticle from "@/components/reservations/ReservationArticle";
+import ReservationChoiceTiles from "@/components/reservations/ReservationChoiceTiles";
 import PickupStoreSelector from "@/components/reservations/PickupStoreSelector";
 import { useReservationOrdering } from "@/hooks/useReservationOrdering";
 import { getReservationOrderingStatus, getReservationPickupDateBounds, isReservationPickupDateAllowed } from "@/utils/reservationOrdering";
 
 type SelectedHam = { productId: number; variationId: number; quantity: number };
-type Props = { products: HamReservationProduct[]; initialStoreLocationId?: string; staff?: boolean; awaitingStore?: boolean };
+type Props = { products: HamReservationProduct[]; initialStoreLocationId?: string; staff?: boolean; awaitingStore?: boolean; sampleCatalog?: boolean };
 
 const hamImage = "/images/products/kruse-ham.optimized-23bbc43576.webp";
 const fieldClass = "mt-2 block w-full min-w-0 border border-neutral-950 bg-white px-3 py-3 text-sm font-normal normal-case tracking-normal";
 const addClass = "inline-flex cursor-pointer items-center justify-center gap-2 bg-neutral-950 px-4 py-3 font-heading text-xs font-bold uppercase tracking-[0.13em] text-white transition hover:bg-neutral-700 disabled:cursor-not-allowed disabled:opacity-50";
-
-function variationSelections(variation: HamReservationVariation): Record<string, string> {
-  return Object.fromEntries(variation.attributes.map(({ attribute, value }) => [attribute, value]));
-}
 
 function attributeNames(product: HamReservationProduct) {
   return [...new Set(product.variations.flatMap(variation => variation.attributes.map(({ attribute }) => attribute)))];
@@ -47,12 +46,12 @@ function matchesSelections(variation: HamReservationVariation, selections: Recor
   return names.every(name => variation.attributes.some(({ attribute, value }) => attribute === name && value === selections[name]));
 }
 
-export default function HamReservationsClient({ products, initialStoreLocationId, awaitingStore = false, staff = false }: Props) {
+export default function HamReservationsClient({ products, initialStoreLocationId, awaitingStore = false, staff = false, sampleCatalog = false }: Props) {
   const validationProps = useAccessibleValidation();
   const router = useRouter();
   const publicOrdering = useReservationOrdering("ham");
   const ordering = staff ? { isOpen: true, message: "Staff holiday reservations" } : publicOrdering;
-  const pickupDateBounds = getReservationPickupDateBounds("ham");
+  const pickupDateBounds = getReservationPickupDateBounds("ham", undefined, staff ? staffReservationPickupWindow : undefined);
   const [items, setItems] = useState<SelectedHam[]>([]);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [productId, setProductId] = useState<number | null>(null);
@@ -69,9 +68,6 @@ export default function HamReservationsClient({ products, initialStoreLocationId
   const [isSubmitting, setIsSubmitting] = useState(false);
   const submittingRef = useRef(false);
   const dialogRef = useAccessibleModal<HTMLElement>(pickerOpen, () => setPickerOpen(false));
-  const hamTypeRef = useRef<HTMLSelectElement>(null);
-  const sizeRef = useRef<HTMLSelectElement>(null);
-
 
   function maximumQuantity(product: HamReservationProduct, variation: HamReservationVariation, lines = items) {
     if (!variation.inStock) return 0;
@@ -111,20 +107,23 @@ export default function HamReservationsClient({ products, initialStoreLocationId
         .filter(attribute => attribute.attribute === hamTypeAttribute)
         .map(attribute => attribute.value)))
     : []);
-  const availableSizes = hamTypeAttribute && hamType
-    ? products.filter(product => product.variations.some(variation =>
-      variation.attributes.some(attribute => attribute.attribute === hamTypeAttribute && attribute.value === hamType) &&
-      remainingQuantity(product, variation) > 0))
-    : [];
+  const productChoices = products.flatMap(product => {
+    const variations = product.variations.filter(variation =>
+      !hamTypeAttribute || !hamType || matchesSelections(variation, selections, [hamTypeAttribute]));
+    return variations.length ? [{
+      value: product.id,
+      label: product.name,
+      icon: hamTypeAttribute ? Scale : Drumstick,
+      unavailable: !variations.some(variation => remainingQuantity(product, variation) > 0),
+    }] : [];
+  });
   const pickerProduct = products.find(product => product.id === productId);
   const pickerAttributes = pickerProduct
-    ? attributeNames(pickerProduct).filter(attribute => !isHamTypeAttribute(attribute))
+    ? attributeNames(pickerProduct).filter(attribute => attribute !== hamTypeAttribute && !isHamTypeAttribute(attribute))
     : [];
-  const pickerSelectionNames = pickerProduct && hamTypeAttribute
-    ? [hamTypeAttribute, ...pickerAttributes]
-    : pickerAttributes;
-  const pickerVariation = pickerProduct?.variations.find(variation => matchesSelections(variation, selections, pickerSelectionNames));
-  const pickerAvailable = Boolean(pickerProduct && pickerVariation && remainingQuantity(pickerProduct, pickerVariation) > 0);
+  const pickerSelectionNames = hamTypeAttribute ? [hamTypeAttribute, ...pickerAttributes] : pickerAttributes;
+  const pickerVariation = pickerProduct?.variations.find(variation =>
+    matchesSelections(variation, selections, pickerSelectionNames) && remainingQuantity(pickerProduct, variation) > 0);
   const selectedCount = items.reduce((total, item) => total + item.quantity, 0);
 
   function openPicker() {
@@ -141,26 +140,18 @@ export default function HamReservationsClient({ products, initialStoreLocationId
   }
 
   function changeProduct(nextProductId: number) {
-    const product = products.find(entry => entry.id === nextProductId);
-    const first = product?.variations.find(variation =>
-      remainingQuantity(product, variation) > 0 &&
-      (!hamTypeAttribute || variation.attributes.some(attribute => attribute.attribute === hamTypeAttribute && attribute.value === hamType)));
-    if (!product || !first) return;
-    setProductId(product.id);
-    setSelections(variationSelections(first));
+    setProductId(nextProductId);
+    setSelections(hamTypeAttribute && hamType ? { [hamTypeAttribute]: hamType } : {});
   }
 
-  function changeAttribute(attribute: string, value: string, index: number) {
-    if (!pickerProduct) return;
-    const nextSelections = { ...selections, [attribute]: value };
-    const prefix = pickerSelectionNames.slice(0, index + 2);
-    const matching = pickerProduct.variations.find(variation =>
-      matchesSelections(variation, nextSelections, prefix) && remainingQuantity(pickerProduct, variation) > 0);
-    if (matching) setSelections(variationSelections(matching));
+  function changeAttribute(attribute: string, value: string, precedingAttributes: string[]) {
+    const precedingSelections = Object.fromEntries(precedingAttributes.flatMap(name =>
+      selections[name] ? [[name, selections[name]]] : []));
+    setSelections({ ...precedingSelections, [attribute]: value });
   }
 
   function addHam() {
-    if (!ordering.isOpen || !pickerProduct || !pickerVariation || !pickerAvailable || submittingRef.current) return;
+    if (!ordering.isOpen || !pickerProduct || !pickerVariation || submittingRef.current) return;
     setItems(current => {
       if (remainingQuantity(pickerProduct, pickerVariation, current) <= 0) return current;
       const existing = current.find(item => item.productId === pickerProduct.id && item.variationId === pickerVariation.id);
@@ -184,6 +175,7 @@ export default function HamReservationsClient({ products, initialStoreLocationId
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (sampleCatalog) return;
     if (submittingRef.current) return;
     setError(null);
     const currentOrdering = getReservationOrderingStatus("ham");
@@ -203,7 +195,7 @@ export default function HamReservationsClient({ products, initialStoreLocationId
       setError("One of your ham selections is no longer available in that quantity.");
       return;
     }
-    if (!firstName.trim() || !lastName.trim() || !isReservationPickupDateAllowed("ham", pickupDate) ||
+    if (!firstName.trim() || !lastName.trim() || !isReservationPickupDateAllowed("ham", pickupDate, undefined, staff ? staffReservationPickupWindow : undefined) ||
       !reservationStoreLocations.some(location => location.id === storeLocationId)) {
       setError("Enter your contact details and choose a valid pickup date and location.");
       return;
@@ -352,57 +344,49 @@ export default function HamReservationsClient({ products, initialStoreLocationId
               </label>
             </fieldset>
             {error && <p role="alert" className="mt-5 border border-red-700 bg-red-50 p-3 text-sm text-red-900">{error}</p>}
-            <button type="submit" disabled={!ordering.isOpen || isSubmitting || !items.length} className="mt-6 w-full cursor-pointer bg-[#9d321e] px-5 py-4 font-heading text-xs font-bold uppercase tracking-[0.16em] text-white transition hover:bg-[#762415] disabled:cursor-not-allowed disabled:opacity-50">{isSubmitting ? "Submitting Reservation..." : "Reserve My Hams"}</button>
+            {sampleCatalog && <p className="mt-4 text-sm text-neutral-700">Local preview with sample inventory. Reservations are disabled for these items.</p>}
+              <button type="submit" disabled={sampleCatalog || !ordering.isOpen || isSubmitting || !items.length} className="mt-6 w-full cursor-pointer bg-[#9d321e] px-5 py-4 font-heading text-xs font-bold uppercase tracking-[0.16em] text-white transition hover:bg-[#762415] disabled:cursor-not-allowed disabled:opacity-50">{isSubmitting ? "Submitting Reservation..." : "Reserve My Hams"}</button>
             <p className="mt-4 font-serif text-xs leading-5 text-neutral-600">No payment is collected online. Your reservation will be sent directly to our meat department for preparation.</p>
           </aside>
         </form>
 
         {pickerOpen && (
           <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/60 pb-[env(safe-area-inset-bottom)] sm:items-center sm:p-6" onMouseDown={event => { if (event.target === event.currentTarget) setPickerOpen(false); }}>
-            <section ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="ham-picker-title" className="max-h-[90svh] w-full overflow-y-auto border-2 border-neutral-950 bg-[#faf8f3] p-6 sm:max-w-lg">
+            <section ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="ham-picker-title" aria-describedby="ham-picker-help" className="max-h-[calc(100dvh_-_env(safe-area-inset-bottom))] w-full overflow-y-auto overscroll-contain border-2 border-neutral-950 bg-[#faf8f3] p-4 sm:max-h-[calc(100dvh_-_3rem)] sm:max-w-3xl sm:p-6">
               <div className="flex items-center justify-between gap-4">
                 <h2 id="ham-picker-title" className="font-heading text-lg font-bold uppercase tracking-[0.12em]">Add A Holiday Ham</h2>
                 <button type="button" onClick={() => setPickerOpen(false)} aria-label="Close ham picker" className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center"><X aria-hidden="true" className="h-5 w-5" /></button>
               </div>
+              <p id="ham-picker-help" className="mt-1 text-sm text-neutral-700">Choose one option in each required group.</p>
               <div className="mt-5 space-y-4">
-                {hamTypeAttribute && <label className="block font-heading text-xs font-bold uppercase tracking-[0.1em]">Type of ham
-                  <select ref={hamTypeRef} required value={hamType} onChange={event => changeHamType(event.target.value)} className={fieldClass}>
-                    <option value="" disabled>Select Type Of Ham</option>
-                    {hamTypes.map(type => <option key={type} value={type} disabled={!availableHamTypes.has(type)}>{type}{!availableHamTypes.has(type) ? " (Unavailable)" : ""}</option>)}
-                  </select>
-                </label>}
-                <label className="block font-heading text-xs font-bold uppercase tracking-[0.1em]">Size
-                  <select ref={sizeRef} required disabled={!hamType || !availableSizes.length} aria-describedby="ham-size-help" value={productId ?? ""} onChange={event => changeProduct(Number(event.target.value))} className={fieldClass}>
-                    <option value="" disabled>Select Size</option>
-                    {availableSizes.map(product => <option key={product.id} value={product.id}>{product.name}</option>)}
-                  </select>
-                  <span id="ham-size-help" className="mt-2 block font-body text-xs font-normal normal-case tracking-normal text-neutral-600">Choose your ham size.</span>
-                </label>
-                {pickerAttributes.map((attribute, index) => {
-                  const compatible = pickerProduct?.variations.filter(variation =>
-                    matchesSelections(variation, selections, pickerSelectionNames.slice(0, index + 1))) ?? [];
-                  const options = [...new Set(compatible.flatMap(variation =>
-                    variation.attributes.filter(entry => entry.attribute === attribute).map(({ value }) => value)))];
-                  const helpId = `ham-attribute-${index}-help`;
+                {hamTypeAttribute && (
+                  <ReservationChoiceTiles title="Type of ham" name="ham-type" value={hamType || null} onChange={changeHamType}
+                    choices={hamTypes.map(type => ({
+                      value: type, label: type, icon: Drumstick, unavailable: !availableHamTypes.has(type),
+                    }))} />
+                )}
+                <ReservationChoiceTiles title={hamTypeAttribute ? "Size" : "Type of ham"} name="ham-product" value={productId}
+                  onChange={changeProduct} choices={productChoices} disabled={Boolean(hamTypeAttribute && !hamType)} />
+                {pickerProduct && pickerAttributes.map((attribute, index) => {
+                  const precedingAttributes = pickerSelectionNames.slice(0, pickerSelectionNames.indexOf(attribute));
+                  const compatible = pickerProduct.variations.filter(variation =>
+                    matchesSelections(variation, selections, precedingAttributes.filter(name => selections[name])));
+                  const options = compatible.flatMap(variation => variation.attributes.filter(entry => entry.attribute === attribute));
+                  const values = [...new Set(options.map(option => option.value))];
                   return (
-                    <label key={attribute} className="block font-heading text-xs font-bold uppercase tracking-[0.1em]">{pickerProduct?.variations.flatMap(variation => variation.attributes).find(entry => entry.attribute === attribute)?.name ?? attribute}
-                      <select aria-describedby={helpId} value={selections[attribute] ?? ""} onChange={event => changeAttribute(attribute, event.target.value, index)} className={fieldClass}>
-                        {options.map(option => {
-                          const available = Boolean(pickerProduct && compatible.some(variation =>
-                            variation.attributes.some(entry => entry.attribute === attribute && entry.value === option) &&
-                            remainingQuantity(pickerProduct, variation) > 0));
-                          return <option key={option} value={option} disabled={!available}>{option}{!available ? " (Unavailable)" : ""}</option>;
-                        })}
-                      </select>
-                      <span id={helpId} className="mt-2 block font-body text-xs font-normal normal-case tracking-normal text-neutral-600">Choose {attribute} for your selected ham.</span>
-                    </label>
+                    <ReservationChoiceTiles key={attribute} title={options[0]?.name ?? attribute} name={`ham-option-${index}`}
+                      value={selections[attribute] ?? null} onChange={value => changeAttribute(attribute, value, precedingAttributes)}
+                      choices={values.map(value => ({
+                        value, label: value, icon: /size|weight/i.test(attribute) ? Scale : SlidersHorizontal,
+                        unavailable: !compatible.some(variation =>
+                          matchesSelections(variation, { [attribute]: value }, [attribute]) && remainingQuantity(pickerProduct, variation) > 0),
+                      }))} />
                   );
                 })}
               </div>
-              {pickerProduct && !pickerAvailable && <p role="status" className="mt-4 font-serif text-sm text-[#9d321e]">This selection is unavailable in an additional quantity.</p>}
               <div className="mt-6 grid grid-cols-2 gap-3">
                 <button type="button" onClick={() => setPickerOpen(false)} className="cursor-pointer border border-neutral-950 px-4 py-3 font-heading text-xs font-bold uppercase tracking-[0.12em]">Cancel</button>
-                <button type="button" onClick={addHam} disabled={!ordering.isOpen || isSubmitting || !pickerAvailable} className={addClass}><Plus aria-hidden="true" className="h-4 w-4 shrink-0" /> Add Ham</button>
+                <button type="button" onClick={addHam} disabled={!ordering.isOpen || isSubmitting || !pickerVariation} className={addClass}><Plus aria-hidden="true" className="h-4 w-4 shrink-0" /> Add Ham</button>
               </div>
             </section>
           </div>

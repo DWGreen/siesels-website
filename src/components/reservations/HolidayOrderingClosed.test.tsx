@@ -34,10 +34,11 @@ it.each([TurkeyPage, BreastPage, HamPage, RoastPage])("replaces a public reserva
   expect(screen.getByRole("link", { name: "(619) 281-5766" })).toHaveAttribute("href", "tel:+16192815766");
   expect(mocks.turkey).not.toHaveBeenCalled(); expect(mocks.ham).not.toHaveBeenCalled(); expect(mocks.roast).not.toHaveBeenCalled();
 });
-it("labels all five holiday cards Call For Availability and shows store information above them", () => {
+it("shows availability for ham and roast and keeps turducken call-to-order", () => {
   const { container } = render(<HolidayPage />);
-  const cards = container.querySelectorAll("ul li"); expect(cards).toHaveLength(5);
-  for (const card of cards) expect(card.textContent).toContain("Call For Availability");
+  const cards = container.querySelectorAll("ul li"); expect(cards).toHaveLength(3);
+  expect(screen.getAllByText(/Call For Availability >/)).toHaveLength(2);
+  expect(screen.getByRole("link", { name: /Turducken.*Call to Order/ })).toHaveAttribute("href", "/turducken");
   expect(screen.queryByText("Sold Out")).toBeNull(); expect(screen.queryByText("Reserve Now")).toBeNull();
   expect(screen.getByText(/4131 Ashton Street/)).toBeInTheDocument();
 });

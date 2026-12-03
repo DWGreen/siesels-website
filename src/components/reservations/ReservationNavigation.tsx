@@ -3,20 +3,21 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Bird, Drumstick, Beef, Utensils, ChevronLeft, ChevronRight } from "lucide-react";
-import type { ReservationType } from "@/data/storeLocations";
+import { publicReservationPages, reservationPagePaths, staffReservationPages, type ReservationType } from "@/data/storeLocations";
 import { StaffReservationContext } from "./StaffReservationContext";
 
 const pages = [
-  { type: "turkey", icon: Bird, label: "Turkey", href: "/turkey-reservations" },
-  { type: "ham", icon: Drumstick, label: "Ham", href: "/ham-reservations" },
-  { type: "roast", icon: Beef, label: "Standing Rib Roast", href: "/roast-reservations" },
-  { type: "turkey-breast", icon: Drumstick, label: "Turkey Breast", href: "/turkey-breast-reservations" },
-  { type: "turducken", icon: Utensils, label: "Turducken", href: "/turducken" },
+  { type: "turkey", icon: Bird, label: "Turkey", href: reservationPagePaths.turkey },
+  { type: "ham", icon: Drumstick, label: "Ham", href: reservationPagePaths.ham },
+  { type: "roast", icon: Beef, label: "Standing Rib Roast", href: reservationPagePaths.roast },
+  { type: "turkey-breast", icon: Drumstick, label: "Turkey Breast", href: reservationPagePaths["turkey-breast"] },
+  { type: "turducken", icon: Utensils, label: "Turducken", href: reservationPagePaths.turducken },
 ] as const;
 
 export default function ReservationNavigation({ current }: { current: ReservationType | "turducken" }) {
   const staff = useContext(StaffReservationContext);
-  const navigationPages = staff ? pages.filter(page => page.type !== "turducken") : pages;
+  const visiblePages = staff ? staffReservationPages : publicReservationPages;
+  const navigationPages = pages.filter(page => visiblePages.includes(page.type));
   const scrollRef = useRef<HTMLDivElement>(null);
   const [directions, setDirections] = useState({ left: false, right: false });
   useEffect(() => {

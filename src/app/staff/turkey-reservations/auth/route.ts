@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getStaffTurkeyPassword, createStaffTurkeyToken, isSameOriginRequest, staffPasswordMatches, STAFF_TURKEY_COOKIE, STAFF_TURKEY_SESSION_SECONDS } from "@/lib/staffTurkeyAuth";
-import { getReservationStoreLocation } from "@/data/storeLocations";
+import { getReservationStoreLocation, reservationPagePaths, staffReservationPages } from "@/data/storeLocations";
 
 export const dynamic = "force-dynamic";
 
@@ -11,8 +11,9 @@ export async function POST(request: Request) {
   if (!isSameOriginRequest(request)) return new NextResponse("Forbidden", { status: 403 });
   const form = await request.formData();
   const store = getReservationStoreLocation(String(form.get("store") ?? ""));
-  const type = ["turkey", "turkey-breast", "ham", "roast"].includes(String(form.get("type"))) ? String(form.get("type")) : "turkey";
-  const destination = new URL(`/staff/${type}-reservations`, request.headers.get("origin")!);
+  const requestedType = String(form.get("type") ?? "");
+  const type = staffReservationPages.find(page => page === requestedType) ?? staffReservationPages[0];
+  const destination = new URL(type ? `/staff${reservationPagePaths[type]}` : "/holiday-meats", request.headers.get("origin")!);
   if (store) destination.searchParams.set("store", store.id);
   const options = { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict" as const, path: "/" };
   if (form.get("action") === "logout") {
@@ -20,6 +21,7 @@ export async function POST(request: Request) {
     response.cookies.set(STAFF_TURKEY_COOKIE, "", { ...options, maxAge: 0 });
     return response;
   }
+  if (!type) return new NextResponse("Not found", { status: 404 });
   const configuredPassword = getStaffTurkeyPassword();
   if (!configuredPassword) return new NextResponse("Staff ordering password has not been configured.", { status: 503 });
   const now = Date.now();

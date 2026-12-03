@@ -1,7 +1,8 @@
 import HolidayOrderingClosed from "@/components/reservations/HolidayOrderingClosed";
-import { publicHolidayOrderingClosed } from "@/config/reservationAvailability";
+import { localHolidayOrderingEnabled, publicHolidayOrderingClosed } from "@/config/reservationAvailability";
 import ReservationStoreDialog from "@/components/reservations/ReservationStoreDialog";
 import { getReservationStoreLocation } from "@/data/storeLocations";
+import { localHamProducts } from "@/data/localHolidayReservationProducts";
 import type { Metadata } from "next";
 import HamReservationsClient from "@/components/ham-reservations/HamReservationsClient";
 import { getHamReservationProducts, type HamReservationProduct } from "@/services/hamReservations";
@@ -43,5 +44,7 @@ export default async function HamReservationsPage({ searchParams }: { searchPara
     );
   }
 
-  return <HamReservationsClient key={store?.id ?? "legacy"} products={products} initialStoreLocationId={store?.id} />;
+  const sampleCatalog = localHolidayOrderingEnabled && !products.some(product =>
+    product.variations.some(variation => variation.inStock && (!variation.stockManaged || (variation.stockQuantity ?? 0) > 0)));
+  return <HamReservationsClient key={store.id} products={sampleCatalog ? localHamProducts : products} initialStoreLocationId={store.id} sampleCatalog={sampleCatalog} />;
 }

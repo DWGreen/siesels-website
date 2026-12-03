@@ -5,7 +5,7 @@ import { NextResponse } from "next/server";
 import { getWooCommerceApi } from "@/lib/woocommerce";
 import { readStoreApiSession, writeStoreApiSession } from "@/lib/storeApiSession";
 import { StoreApiError, callStoreApi, StoreApiSession } from "@/lib/wooCommerceStoreApi";
-import { getReservationStoreLocation } from "@/data/storeLocations";
+import { staffReservationPages, staffReservationPickupWindow, getReservationStoreLocation } from "@/data/storeLocations";
 import { getPublicReservationOrderingStatus as getReservationOrderingStatus, isReservationPickupDateAllowed } from "@/utils/reservationOrdering";
 import { getGrade, getRoastSeasoning, getRoastEasyCarve } from "@/services/roastReservations";
 
@@ -30,7 +30,7 @@ export function createRoastReservationHandler(options: { staff?: boolean } = {})
     const api = getWooCommerceApi();
 
     for (const line of lines) {
-      if ((line.easyCarve !== undefined && typeof line.easyCarve !== "boolean") || !Number.isInteger(line.productId) || !Number.isInteger(line.variationId) || !Number.isInteger(line.quantity) || line.quantity < 1 || !["USDA Prime", "USDA Choice"].includes(line.grade)) {
+      if ((line.easyCarve !== undefined && typeof line.easyCarve !== "boolean") || !Number.isInteger(line.productId) || line.productId < 1 || !Number.isInteger(line.variationId) || line.variationId < 1 || !Number.isInteger(line.quantity) || line.quantity < 1 || !["USDA Prime", "USDA Choice"].includes(line.grade)) {
         return "Choose a valid roast cut, grade, and quantity.";
       }
 
@@ -70,6 +70,7 @@ export function createRoastReservationHandler(options: { staff?: boolean } = {})
 
 
   return async function POST(request: Request) {
+    if (options.staff && !staffReservationPages.includes("roast")) return NextResponse.json({ message: "Not found." }, { status: 404 });
     if (options.staff && (!isSameOriginRequest(request) || !await isStaffTurkeyAuthenticated())) {
       return NextResponse.json({ message: "Sign in to staff ordering before placing a reservation." }, { status: 401 });
     }
@@ -90,7 +91,7 @@ export function createRoastReservationHandler(options: { staff?: boolean } = {})
       const notes = typeof body.notes === "string" ? body.notes.trim() : "";
       const items = body.items ?? [];
 
-      if (!isReservationPickupDateAllowed("roast", pickupDate)) {
+      if (!isReservationPickupDateAllowed("roast", pickupDate, undefined, options.staff ? staffReservationPickupWindow : undefined)) {
         return respond({ message: "Choose a pickup date within the current reservation window." }, 400, session);
       }
       if (!firstName || !lastName || (email !== "" && !/^\S+@\S+\.\S+$/.test(email))) {

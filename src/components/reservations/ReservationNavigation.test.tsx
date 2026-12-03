@@ -23,7 +23,9 @@ it("shows a scroll cue when links overflow and starts at the left edge", () => {
   expect(screen.queryByText("Swipe or scroll to explore")).not.toBeInTheDocument();
   expect(screen.getByLabelText("Scroll holiday reservation links horizontally").scrollLeft).toBe(0);
   expect(screen.getByRole("link", { name: "Turducken" })).toHaveAttribute("aria-current", "page");
-  expect(screen.getAllByRole("link")).toHaveLength(5);
+  expect(screen.getAllByRole("link")).toHaveLength(3);
+  expect(screen.queryByRole("link", { name: "Turkey" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "Turkey Breast" })).not.toBeInTheDocument();
   expect(screen.getByLabelText("Drag left")).toBeInTheDocument();
   expect(screen.queryByLabelText("Drag right")).not.toBeInTheDocument();
   const scroller = screen.getByLabelText("Scroll holiday reservation links horizontally");

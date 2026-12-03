@@ -22,6 +22,20 @@ export type ReservationOrderingWindow = {
   endDate: string | null;
 };
 
+export const staffReservationPages: readonly ReservationType[] = ["turkey", "turkey-breast", "ham", "roast"];
+export const publicReservationPages: readonly (ReservationType | "turducken")[] = ["ham", "roast", "turducken"];
+export const publicHolidayOrderingEnabled = false;
+
+export const reservationPagePaths = {
+  turkey: "/turkey-reservations",
+  "turkey-breast": "/turkey-breast-reservations",
+  roast: "/roast-reservations",
+  ham: "/ham-reservations",
+  turducken: "/turducken",
+} as const;
+
+export const staffReservationPickupWindow: ReservationOrderingWindow = { startDate: null, endDate: null };
+
 export const reservationOrderingWindows: Record<ReservationType, ReservationOrderingWindow> = {
   ham: { startDate: "2026-10-05", endDate: "2026-11-20" },
   turkey: { startDate: "2026-10-05", endDate: "2026-11-20" },
