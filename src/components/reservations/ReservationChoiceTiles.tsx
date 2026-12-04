@@ -5,20 +5,22 @@ type ReservationChoice<T> = { value: T; label: string; unavailable: boolean } &
   ({ logo: string; icon?: never } | { icon: LucideIcon; logo?: never });
 
 export default function ReservationChoiceTiles<T extends string | number>({
-  title, name, choices, value, onChange, disabled,
+  title, name, choices, value, onChange, disabled, description,
 }: {
   title: string;
   disabled?: boolean;
+  description?: string;
   name: string;
   choices: ReservationChoice<T>[];
   value: T | null;
   onChange: (value: T) => void;
 }) {
   return (
-    <fieldset disabled={disabled} className="min-w-0">
+    <fieldset disabled={disabled} aria-describedby={description ? `${name}-description` : undefined} className="min-w-0">
       <legend className="font-heading text-sm font-bold uppercase tracking-[0.1em]">
         {title} <span className="ml-1 text-[10px] text-[#8c2d1b]">Required</span>
       </legend>
+      {description && <p id={`${name}-description`} className="mt-2 font-serif text-sm leading-6 text-neutral-700">{description}</p>}
       <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(min(100%,5.5rem),1fr))] gap-2 sm:grid-cols-[repeat(auto-fill,minmax(7rem,1fr))]">
         {choices.map(({ value: option, label, logo, icon: Icon, unavailable }) => {
           const selected = value === option;

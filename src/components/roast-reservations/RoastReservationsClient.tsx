@@ -45,7 +45,7 @@ export default function RoastReservationsClient({ products, initialStoreLocation
   const [phone, setPhone] = useState("");
   const [notes, setNotes] = useState("");
   const [items, setItems] = useState<SelectedRoast[]>([]);
-  const [pickerCarving, setPickerCarving] = useState<"traditional" | "easy-carve" | null>(null);
+  const [pickerCarving, setPickerCarving] = useState<"non-easy-carve" | "easy-carve" | null>(null);
   const sortedProducts = sortRoastsByBoneCount(products);
   const [pickerOpen, setPickerOpen] = useState(false);
   const modalRef = useAccessibleModal<HTMLElement>(pickerOpen, () => setPickerOpen(false));
@@ -210,12 +210,10 @@ export default function RoastReservationsClient({ products, initialStoreLocation
             />
             <div className="col-span-full space-y-3 bg-white p-4 font-serif text-sm leading-6 text-neutral-800 sm:p-6 sm:text-base">
               <div>
-                <h3 className="font-bold">Choose From Traditional or Easy Carve</h3>
+                <h3 className="font-bold">Easy Carve Standing Rib Roast</h3>
                 <p>
-                  We sell our standing rib roasts two ways. With a <strong>Traditional Standing Rib Roast</strong>,
-                  the bones are left attached. For our <strong>Easy-Carve Standing Rib Roast</strong>, our skilled
-                  butchers trim each roast to perfection, carve the ribs back, and tie them back on. You get the benefits of cooking
-                  bone-in with easier carving.
+               For our <strong>Easy-Carve Standing Rib Roast</strong>, our skilled butchers trim each roast to perfection, carefully separate the ribs, and tie them back on. You get all the benefits of cooking bone-in with the convenience of easier carving. All of our standing rib roasts are prepared Easy-Carve unless
+otherwise requested or indicated.
                 </p>
               </div>
               <div>
@@ -259,7 +257,7 @@ export default function RoastReservationsClient({ products, initialStoreLocation
                     const max = variation.stockQuantity ?? item.quantity;
                     return (
                       <div key={`${item.variationId}-${item.easyCarve}`} className="flex flex-wrap items-center justify-between gap-4 border border-[#d8cec0] bg-white p-4 sm:px-5">
-                        <div><h3 className="font-heading text-base font-bold uppercase">{product.name}</h3><p className="mt-1 font-serif text-sm text-neutral-600">{[variation.grade, variation.seasoning, item.easyCarve ? "Easy Carve" : "Traditional"].filter(Boolean).join(" / ")}</p></div>
+                        <div><h3 className="font-heading text-base font-bold uppercase">{product.name}</h3><p className="mt-1 font-serif text-sm text-neutral-600">{[variation.grade, variation.seasoning, item.easyCarve ? "Easy Carve" : "Non-Easy Carve"].filter(Boolean).join(" / ")}</p></div>
                         <div className="flex items-center gap-2">
                           <button type="button" aria-label={`Decrease ${product.name} ${variation.grade} quantity`} disabled={item.quantity <= 1} onClick={() => updateQuantity(variation, item.quantity - 1, item.easyCarve)} className="grid h-10 w-10 cursor-pointer place-items-center border border-[#2d2d2d] disabled:cursor-not-allowed disabled:opacity-35"><Minus aria-hidden="true" className="h-4 w-4" /></button>
                           <input aria-label={`Quantity for ${product.name} ${variation.grade}`} type="number" min={1} max={max} value={item.quantity} onChange={event => updateQuantity(variation, Number(event.target.value), item.easyCarve)} className="h-10 w-16 border border-[#2d2d2d] bg-white text-center font-heading text-base font-bold" />
@@ -290,13 +288,15 @@ export default function RoastReservationsClient({ products, initialStoreLocation
                         const bones = roastBoneCount(product.name);
                         return { value: product.id, label: bones ? `${bones} Bone` : product.name, icon: Beef, unavailable: !product.variations.some(variationAvailable) };
                       })} />
-                      <ReservationChoiceTiles title="Carving style" name="roast-carving" value={pickerCarving} onChange={carving => {
+                      <ReservationChoiceTiles title="Carving style" name="roast-carving"
+                        description="Our skilled butchers trim each roast to perfection, carefully separate the ribs, and tie them back on. You get all the benefits of cooking bone-in with the convenience of easier carving."
+                        value={pickerCarving} onChange={carving => {
                         setPickerCarving(carving);
                         setPickerGrade(null);
                         setPickerSeasoning(null);
                       }} choices={[
-                        { value: "traditional", label: "Traditional", icon: ChefHat, unavailable: !sizeVariations.some(variation => variation.easyCarve !== true && variationAvailable(variation)) },
                         { value: "easy-carve", label: "Easy Carve", icon: Scissors, unavailable: !sizeVariations.some(variation => variation.easyCarve !== false && variationAvailable(variation)) },
+                        { value: "non-easy-carve", label: "Non-Easy Carve", icon: ChefHat, unavailable: !sizeVariations.some(variation => variation.easyCarve !== true && variationAvailable(variation)) },
                       ]} />
                       <ReservationChoiceTiles title="Grade" name="roast-grade" value={pickerGrade} onChange={grade => {
                         setPickerGrade(grade);

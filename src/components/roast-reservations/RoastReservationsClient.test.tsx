@@ -27,16 +27,23 @@ describe("roast picker", () => {
     const dialog = openPicker();
     const add = dialog.getByRole("button", { name: "Add Roast" });
     expect(dialog.getAllByRole("radio").every(radio => !(radio as HTMLInputElement).checked)).toBe(true);
+    const carvingGroup = dialog.getByRole("group", { name: "Carving style Required" });
+    expect(carvingGroup).toHaveAccessibleDescription(/carefully separate the ribs/);
+    const carvingChoices = within(carvingGroup);
+    expect(carvingChoices.getAllByRole("radio")).toEqual([
+      carvingChoices.getByRole("radio", { name: "Easy Carve" }),
+      carvingChoices.getByRole("radio", { name: "Non-Easy Carve" }),
+    ]);
     expect(add).toBeDisabled();
 
-    for (const label of ["Rib Roast", "Traditional", "USDA Prime"]) {
+    for (const label of ["Rib Roast", "Non-Easy Carve", "USDA Prime"]) {
       fireEvent.click(dialog.getByRole("radio", { name: label }));
       expect(add).toBeDisabled();
     }
     fireEvent.click(dialog.getByRole("radio", { name: "Seasoned" }));
     expect(add).toBeEnabled();
     fireEvent.click(add);
-    expect(screen.getByText("USDA Prime / Seasoned / Traditional")).toBeInTheDocument();
+    expect(screen.getByText("USDA Prime / Seasoned / Non-Easy Carve")).toBeInTheDocument();
 
     const reopened = openPicker();
     expect(reopened.getAllByRole("radio").every(radio => !(radio as HTMLInputElement).checked)).toBe(true);
@@ -57,7 +64,7 @@ describe("roast picker", () => {
       ["7 Bone", "4 Bone", "2 Bone"].map(name => sizeGroup.getByRole("radio", { name })),
     );
 
-    for (const carving of ["Easy Carve", "Traditional"]) {
+    for (const carving of ["Easy Carve", "Non-Easy Carve"]) {
       const picker = within(screen.getByRole("dialog"));
       for (const label of ["4 Bone", carving, "USDA Choice", "Plain"]) {
         fireEvent.click(picker.getByRole("radio", { name: label }));
@@ -79,7 +86,7 @@ describe("roast picker", () => {
     render(<RoastReservationsClient products={[roast]} />);
     const dialog = openPicker();
     fireEvent.click(dialog.getByRole("radio", { name: "Rib Roast" }));
-    expect(dialog.getByRole("radio", { name: "Traditional Unavailable" })).toBeDisabled();
+    expect(dialog.getByRole("radio", { name: "Non-Easy Carve Unavailable" })).toBeDisabled();
     fireEvent.click(dialog.getByRole("radio", { name: "Easy Carve" }));
     fireEvent.click(dialog.getByRole("radio", { name: "USDA Choice" }));
     expect(dialog.queryByRole("group", { name: /Seasoning/ })).not.toBeInTheDocument();
