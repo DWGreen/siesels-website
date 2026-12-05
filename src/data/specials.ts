@@ -15,6 +15,7 @@ export type SpecialTextAlternative = {
 // Crop bounds are percentages of the original flyer, measured from its top-left.
 export type SpecialRegion = {
   label: string;
+  src?: string;
   x: number;
   y: number;
   width: number;
@@ -24,6 +25,7 @@ export type SpecialRegion = {
 export type SpecialImage = {
   id: string;
   src: string;
+  detailSrc?: string;
   alt: string;
   title?: string;
   textAlternative: SpecialTextAlternative;
@@ -39,270 +41,264 @@ export type SpecialsCategory = {
 export const biWeeklySpecials: SpecialImage[] = [
   {
     "id": "special-1",
-    "src": "/images/specials/biweekly/11-02-26/page1.webp",
-    "alt": "Butcher shop holiday ad, page 1 of 2: turkey, turducken, ham, and beef specials, November 2–25, 2026",
-    "title": "Holiday Meat Specials",
+    "src": "/images/specials/biweekly/12-04-26/page1.webp",
+    "detailSrc": "/images/specials/biweekly/12-04-26/page1-hd.webp",
+    "title": "Holiday Roasts, Hams & More",
+    "alt": "Holiday specials, page 1 of 2, December 4–31, 2026. Standing rib roasts, hams, smoked turkey, pork crown roast, top round roast, and horseradish.",
     "guidedRegions": [
       {
-        "label": "Diestel Fresh Turkeys",
-        "x": 4.3,
-        "y": 27.7,
-        "width": 91.4,
-        "height": 27.5
+        "label": "USDA Choice and USDA Prime Standing Rib Roasts",
+        "x": 4.29,
+        "y": 30.61,
+        "width": 73.71,
+        "height": 26.64,
+        "src": "/images/specials/biweekly/12-04-26/page1-item-1.webp"
       },
       {
-        "label": "Turduckens",
-        "x": 4.3,
-        "y": 55.8,
-        "width": 25.3,
-        "height": 21.4
+        "label": "Fred’s Horseradish",
+        "x": 78,
+        "y": 30.61,
+        "width": 17.71,
+        "height": 27.15,
+        "src": "/images/specials/biweekly/12-04-26/page1-item-2.webp"
       },
       {
-        "label": "Turducken Roll",
-        "x": 4.3,
-        "y": 77.1,
-        "width": 25.3,
-        "height": 19.5
+        "label": "Kruse Bone-In Ham",
+        "x": 4.29,
+        "y": 61.22,
+        "width": 51.05,
+        "height": 19.57,
+        "src": "/images/specials/biweekly/12-04-26/page1-item-3.webp"
       },
       {
-        "label": "Diestel Turkey Breast",
-        "x": 29.6,
-        "y": 57.6,
-        "width": 18,
-        "height": 39.1
+        "label": "Siesel’s In-House Double Smoked Hams",
+        "x": 52.1,
+        "y": 60.93,
+        "width": 43.71,
+        "height": 19.87,
+        "src": "/images/specials/biweekly/12-04-26/page1-item-4.webp"
       },
       {
-        "label": "Kruse Hams",
-        "x": 47.6,
-        "y": 60,
-        "width": 23.1,
-        "height": 12.9
+        "label": "Siesel’s In-House Smoked Turkeys",
+        "x": 4.29,
+        "y": 81.02,
+        "width": 29.71,
+        "height": 15.89,
+        "src": "/images/specials/biweekly/12-04-26/page1-item-5.webp"
       },
       {
-        "label": "Siesel’s Double Smoked Hams",
-        "x": 70.9,
-        "y": 60,
-        "width": 24.8,
-        "height": 12.9
+        "label": "Pork Crown Roast",
+        "x": 35.24,
+        "y": 81.02,
+        "width": 30.95,
+        "height": 15.89,
+        "src": "/images/specials/biweekly/12-04-26/page1-item-6.webp"
       },
       {
-        "label": "Standing Rib Roast — Choice & Prime",
-        "x": 47.6,
-        "y": 73.5,
-        "width": 28,
-        "height": 23.5
-      },
-      {
-        "label": "New York Roast",
-        "x": 76.5,
-        "y": 73.5,
-        "width": 19.2,
-        "height": 23.5
+        "label": "Top Round Roast",
+        "x": 66.57,
+        "y": 81.02,
+        "width": 29.24,
+        "height": 15.89,
+        "src": "/images/specials/biweekly/12-04-26/page1-item-7.webp"
       }
     ],
     "textAlternative": {
-      "heading": "Set the Table! — Holiday Favorites",
-      "effectiveDates": "Prices effective Monday, November 2 through Wednesday, November 25, 2026.",
-      "introduction": "Iowa Meat Farms & Siesel’s Meats. For the serious cooks. Make your holiday centerpiece a fresh Diestel turkey, roasting up tender and juicy with rich, traditional turkey flavor.",
+      "heading": "Happy Holidays! Set the Table!",
+      "effectiveDates": "Prices effective Friday, December 4 through Thursday, December 31, 2026.",
       "offers": [
         {
-          "name": "Diestel Fresh Turkeys",
-          "price": "$5.99 per lb.",
-          "details": "Fresh Diestel turkeys for your holiday centerpiece."
+          "name": "USDA Choice Standing Rib Roast",
+          "price": "$30.99 per lb.",
+          "details": "100% Midwestern beef, selected for marbling and quality."
         },
         {
-          "name": "Turduckens — Small",
-          "price": "$170 each",
-          "details": "A boneless chicken nestled inside a boneless duck, then inside a turkey, layered with savory stuffing and made in-house by our skilled butchers."
+          "name": "USDA Prime Standing Rib Roast",
+          "price": "$34.99 per lb.",
+          "details": "100% Midwestern beef, selected for marbling and quality."
         },
         {
-          "name": "Turduckens — Large",
-          "price": "$195 each",
-          "details": "A boneless chicken nestled inside a boneless duck, then inside a turkey, layered with savory stuffing and made in-house by our skilled butchers."
+          "name": "Fred’s Horseradish",
+          "price": "$11.99 each",
+          "details": "11 oz. Freshly grated. While supplies last."
         },
         {
-          "name": "Turducken Roll",
-          "price": "$125 each",
-          "details": "Boneless turkey, duck, and chicken layered with stuffing, rolled into an easy-to-carve holiday roast."
-        },
-        {
-          "name": "Diestel Bone-In Turkey Breast",
-          "price": "$10.99 per lb.",
-          "details": "Tender, flavorful white meat. Choose bone-in for a classic presentation."
-        },
-        {
-          "name": "Diestel Boneless Turkey Breast",
-          "price": "$12.99 per lb.",
-          "details": "Tender, flavorful white meat. Choose boneless for easy carving."
-        },
-        {
-          "name": "Kruse Hams",
+          "name": "Kruse Bone-In Ham",
           "price": "$4.49 per lb.",
-          "details": "Whole or half. Bring home the savory, smoky flavor of a Kruse ham—a delicious centerpiece available whole or half to fit your gathering."
+          "details": "Premium bone-in ham available whole or half."
         },
         {
           "name": "Siesel’s In-House Double Smoked Hams",
           "price": "$5.49 per lb.",
-          "details": "Our signature hams are double smoked in-house for deep, smoky flavor and a juicy, tender bite—a holiday favorite worth sharing."
+          "details": "Premium Kruse bone-in ham, hand-scored and double smoked in-house. An Iowa Meat Farms and Siesel’s Meats signature exclusive."
         },
         {
-          "name": "USDA Choice Standing Rib Roast",
-          "price": "$29.99 per lb.",
-          "details": "100% Midwestern beef. Beautifully marbled with exceptional tenderness and rich flavor. Available in USDA Prime or USDA Choice—when the very best is what matters!"
+          "name": "Siesel’s In-House Smoked Turkeys",
+          "price": "$8.99 per lb.",
+          "details": "Signature turkeys expertly smoked in-house."
         },
         {
-          "name": "USDA Prime Standing Rib Roast",
-          "price": "$35.99 per lb.",
-          "details": "100% Midwestern beef. Beautifully marbled with exceptional tenderness and rich flavor. Available in USDA Prime or USDA Choice—when the very best is what matters!"
+          "name": "Pork Crown Roast",
+          "price": "$15.99 per lb.",
+          "details": "14–16 bones create a full roast. Average weight 10–14 lbs."
         },
         {
-          "name": "USDA Choice Boneless New York Roast",
-          "price": "$25.99 per lb.",
-          "details": "100% Midwestern beef. Treat your guests to boneless New York steaks, prized for their hearty beef flavor and satisfying tenderness. Excellent grilled or pan-seared."
+          "name": "Top Round Roast",
+          "price": "$8.99 per lb.",
+          "details": "USDA Choice, 100% Midwestern beef. A lean cut for homemade roast beef."
         }
-      ]
+      ],
+      "notices": []
     }
   },
   {
     "id": "special-2",
-    "src": "/images/specials/biweekly/11-02-26/page2.webp",
-    "alt": "Butcher shop holiday ad, page 2 of 2: pork, chicken, seafood, and deli specials, November 2–25, 2026",
-    "title": "Seafood, Deli & More Holiday Specials",
+    "src": "/images/specials/biweekly/12-04-26/page2.webp",
+    "detailSrc": "/images/specials/biweekly/12-04-26/page2-hd.webp",
+    "title": "Butcher Shop, Seafood & Holiday Entertaining",
+    "alt": "Holiday specials, page 2 of 2. Beef, pork, turkey, lamb, seafood, deli party trays, handmade dips, and Julian pies.",
     "guidedRegions": [
       {
-        "label": "Stuffed Pork Chops",
-        "x": 4.4,
-        "y": 2.6,
-        "width": 20.3,
-        "height": 20.2
-      },
-      {
-        "label": "Boneless Pork Loin Roast",
-        "x": 26.1,
-        "y": 2.6,
-        "width": 20.3,
-        "height": 20.2
-      },
-      {
-        "label": "Mary’s Whole Chickens",
-        "x": 4.4,
-        "y": 23.2,
-        "width": 20.3,
-        "height": 19.4
-      },
-      {
-        "label": "Breakfast Sausage",
-        "x": 26.1,
-        "y": 23.2,
-        "width": 20.3,
-        "height": 19.4
-      },
-      {
-        "label": "Colossal Raw Shrimp",
-        "x": 47.8,
-        "y": 5.4,
-        "width": 15.4,
-        "height": 26.6
+        "label": "USDA Prime Top Sirloin Roast",
+        "x": 4.19,
+        "y": 3.24,
+        "width": 39.05,
+        "height": 13.76,
+        "src": "/images/specials/biweekly/12-04-26/page2-item-1.webp"
       },
       {
         "label": "Maine Lobster Tails",
-        "x": 64,
-        "y": 5.4,
-        "width": 15.4,
-        "height": 26.6
+        "x": 43.24,
+        "y": 3.24,
+        "width": 26.29,
+        "height": 16.92,
+        "src": "/images/specials/biweekly/12-04-26/page2-item-2.webp"
       },
       {
         "label": "Fresh Scottish Salmon",
-        "x": 80.4,
-        "y": 5.4,
-        "width": 15.3,
-        "height": 26.6
+        "x": 69.62,
+        "y": 3.24,
+        "width": 26.19,
+        "height": 16.92,
+        "src": "/images/specials/biweekly/12-04-26/page2-item-3.webp"
       },
       {
-        "label": "Turkey Gravy",
-        "x": 47.8,
-        "y": 36,
-        "width": 15.4,
-        "height": 24.3
+        "label": "USDA Choice Flat Cut Brisket",
+        "x": 4.19,
+        "y": 17.14,
+        "width": 39.05,
+        "height": 13.91,
+        "src": "/images/specials/biweekly/12-04-26/page2-item-4.webp"
       },
       {
-        "label": "Red Skinned Mashed Potatoes",
-        "x": 64,
-        "y": 36,
-        "width": 15.4,
-        "height": 24.3
+        "label": "Deli Party Trays",
+        "x": 43.33,
+        "y": 20.75,
+        "width": 52.48,
+        "height": 16.78,
+        "src": "/images/specials/biweekly/12-04-26/page2-item-5.webp"
       },
       {
-        "label": "Macaroni & Cheese",
-        "x": 80.4,
-        "y": 36,
-        "width": 15.3,
-        "height": 24.3
+        "label": "USDA Choice New York Strip Steak or Roast",
+        "x": 4.19,
+        "y": 31.49,
+        "width": 39.05,
+        "height": 13.17,
+        "src": "/images/specials/biweekly/12-04-26/page2-item-6.webp"
+      },
+      {
+        "label": "Homemade Signature Dips",
+        "x": 43.33,
+        "y": 37.9,
+        "width": 52.48,
+        "height": 18.25,
+        "src": "/images/specials/biweekly/12-04-26/page2-item-7.webp"
+      },
+      {
+        "label": "Boneless Pork Loin Roast",
+        "x": 4.19,
+        "y": 45.55,
+        "width": 39.05,
+        "height": 14.05,
+        "src": "/images/specials/biweekly/12-04-26/page2-item-8.webp"
+      },
+      {
+        "label": "Fresh-Baked Julian Pies",
+        "x": 43.24,
+        "y": 56.36,
+        "width": 52.57,
+        "height": 17.22,
+        "src": "/images/specials/biweekly/12-04-26/page2-item-9.webp"
+      },
+      {
+        "label": "Diestel Turkeys",
+        "x": 4.19,
+        "y": 60.19,
+        "width": 39.05,
+        "height": 13.76,
+        "src": "/images/specials/biweekly/12-04-26/page2-item-10.webp"
+      },
+      {
+        "label": "Premium American Leg of Lamb",
+        "x": 4.19,
+        "y": 74.76,
+        "width": 39.05,
+        "height": 12.8,
+        "src": "/images/specials/biweekly/12-04-26/page2-item-11.webp"
       }
     ],
     "textAlternative": {
-      "heading": "The Freshest Catch — Holiday Across the Store",
-      "effectiveDates": "Prices effective November 2 through November 25, 2026 (date range printed on page 1 of this ad).",
+      "heading": "Butcher Shop Specials & The Freshest Catch",
+      "effectiveDates": "Paired with the December 4–31, 2026 holiday ad. This page does not print a separate date range.",
       "offers": [
         {
-          "name": "Made In-House Stuffed Pork Chops",
-          "price": "$7.99 per lb.",
-          "details": "Heritage breed premium pork. Our hearty stuffed pork chops bring extra flavor to your table. Choose savory cajun, sage, or sweet apple cinnamon stuffing."
-        },
-        {
-          "name": "Boneless Pork Loin Roast",
-          "price": "$7.99 per lb.",
-          "details": "Heritage breed premium pork. Lean and tender with a mild, delicious flavor, our pork loin roast pairs beautifully with your favorite herbs, seasonings, or holiday glaze."
-        },
-        {
-          "name": "Mary’s Whole Chickens",
-          "price": "$5.99 per lb.",
-          "details": "Air-chilled, free-range. Roast a delicious family dinner with Mary’s air-chilled, free-range whole chickens, featuring tender meat and rich, natural chicken flavor."
-        },
-        {
-          "name": "Made In-House Bulk Breakfast Sausage",
-          "price": "$4.99 per lb.",
-          "details": "Start your morning with flavorful breakfast sausage. Delicious alongside eggs, pancakes, or your favorite holiday breakfast dishes."
-        },
-        {
-          "name": "Colossal Raw Shrimp",
-          "price": "$11.99 per lb.",
-          "details": "Peeled & deveined, U-15, frozen / defrosted. Big on size and flavor, our colossal raw shrimp offer a firm texture and sweet, delicate taste. Perfect for shrimp cocktail, grilling, or garlic butter scampi."
+          "name": "Top Sirloin Roast",
+          "price": "$16.99 per lb.",
+          "details": "USDA Prime, 100% Midwestern beef."
         },
         {
           "name": "Maine Lobster Tails",
-          "price": "$14.99 each",
-          "details": "5–6 oz., frozen / defrosted. Make any meal a celebration with sweet, succulent Maine lobster tails. Serve with warm drawn butter for an elegant holiday treat."
+          "price": "$15.99 each",
+          "details": "5–6 oz. Frozen and defrosted."
         },
         {
           "name": "Fresh Scottish Salmon",
           "price": "$19.99 per lb.",
-          "details": "Enjoy the rich flavor and tender, flaky texture of Scottish salmon—a delicious choice for roasting, grilling, or pan-searing."
+          "details": "Rich, buttery flavor and tender, flaky texture."
         },
         {
-          "name": "Deli Fresh Turkey Gravy",
-          "price": "$9.99 each",
-          "details": "1 quart. Complete your holiday meal with our rich, savory turkey gravy—delicious poured over roasted turkey, mashed potatoes, or stuffing."
+          "name": "Flat Cut Brisket",
+          "price": "$12.99 per lb.",
+          "details": "USDA Choice, 100% Midwestern Angus beef."
         },
         {
-          "name": "Deli Fresh Red Skinned Mashed Potatoes",
-          "price": "$5.99 per lb.",
-          "details": "Round out your holiday meal with our creamy red-skinned mashed potatoes—a comforting side for turkey, ham, or roast beef."
+          "name": "New York Strip Steak or Roast",
+          "price": "$23.99 per lb.",
+          "details": "USDA Choice, 100% Midwestern Angus beef."
         },
         {
-          "name": "Deli Fresh Macaroni & Cheese",
-          "price": "$6.99 per lb.",
-          "details": "Treat the whole family to tender macaroni in a rich, creamy cheese sauce—a satisfying side everyone will love."
+          "name": "Boneless Pork Loin Roast",
+          "price": "$7.99 per lb.",
+          "details": "Heritage breed pork."
+        },
+        {
+          "name": "Diestel Turkeys",
+          "price": "$4.99 per lb.",
+          "details": "Frozen and defrosted. Raised on a 100% vegetarian diet with no antibiotics ever."
+        },
+        {
+          "name": "Leg of Lamb",
+          "price": "$17.99 per lb.",
+          "details": "Premium American lamb."
         }
       ],
       "notices": [
-        "Don’t forget our homemade signature famous potato salad, baked beans, & dips!",
-        "Fresh baked Julian Pies, while supplies last!",
-        "Don’t forget your deli party trays! A convenient assortment of sliced meats, cheeses, and sides, perfect for entertaining and serving a crowd. Made to order! Please order 48 hours in advance. Call store for details.",
-        "We’ve launched our new website! Reserve your holiday meats online today! View our weekly specials, cooking tips, upcoming events, & more.",
-        "Iowa Meat Farms: 6041 Mission Gorge Road, San Diego, CA 92120. 619-281-5766. Hours: Monday–Saturday 9am–6pm; Sunday 10am–6pm.",
-        "Siesel’s Meat & Deli: 4131 Ashton Street, San Diego, CA 92110. 619-275-1234. Hours: Monday–Saturday 9am–7pm; Sunday 9am–6pm.",
-        "BestMeatsSanDiego.com. Groceries delivered right to your door through Instacart."
+        "Deli party trays are made to order. Choose from Dietz & Watson deli meat and cheese trays, vegetable platters, fruit platters, or mini sandwich trays. Order 48 hours in advance and call the store for details.",
+        "Homemade signature dips include French onion, buffalo blue, jalapeño artichoke, and feta cheese.",
+        "Fresh-baked Julian Pies are available while supplies last.",
+        "BestMeatsSanDiego.com features holiday meat reservations, weekly specials, cooking tips, and upcoming events. Grocery delivery is available through Instacart.",
+        "Iowa Meat Farms: 6041 Mission Gorge Road, San Diego, CA 92120. 619-281-5766. Monday–Saturday 9 a.m.–6 p.m. and Sunday 10 a.m.–6 p.m.",
+        "Siesel’s Meat & Deli: 4131 Ashton Street, San Diego, CA 92110. 619-275-1234. Monday–Saturday 9 a.m.–7 p.m. and Sunday 9 a.m.–6 p.m."
       ]
     }
   }

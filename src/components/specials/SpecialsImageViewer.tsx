@@ -39,6 +39,7 @@ export default function SpecialsImageViewer({ image, heading, images, onSelectIm
     setSelection({ src: step.page.src, index: step.index });
     if (step.page.src !== image.src) onSelectImage?.(step.pageIndex);
   };
+  const detailSrc = image.detailSrc ?? image.src;
   const regions = image.guidedRegions ?? [];
   const region = regions[regionIndex];
   const isGuided = guided && Boolean(region);
@@ -76,17 +77,21 @@ export default function SpecialsImageViewer({ image, heading, images, onSelectIm
           </div>}
         </div>
 
-        {isGuided && region ? (
+        {isGuided && region?.src ? (
+          <div className="relative h-[52svh] shrink-0 bg-white">
+            <Image src={region.src} alt={`${region.label}, enlarged ad region`} fill unoptimized className="object-contain" />
+          </div>
+        ) : isGuided && region ? (
           <div className="min-h-0 bg-white">
             <svg role="img" aria-label={`${region.label}, enlarged ad region`} viewBox={crop}
               className="h-[52svh] w-full" preserveAspectRatio="xMidYMid meet">
               <defs><clipPath id="special-region"><rect x={region.x} y={region.y / aspectRatio} width={region.width} height={region.height / aspectRatio} /></clipPath></defs>
               <g clipPath="url(#special-region)">
-                <image href={image.src} width="100" height={100 / aspectRatio} preserveAspectRatio="none" />
+                <image href={detailSrc} width="100" height={100 / aspectRatio} preserveAspectRatio="none" />
               </g>
             </svg>
             {/* Load intrinsic dimensions without changing the crop's layout. */}
-            <Image src={image.src} alt="" width={1} height={1} unoptimized className="hidden"
+            <Image src={detailSrc} alt="" width={1} height={1} unoptimized className="hidden"
               onLoad={(event) => {
                 const { naturalWidth, naturalHeight } = event.currentTarget;
                 if (naturalWidth && naturalHeight) setAspectRatio(naturalWidth / naturalHeight);
@@ -97,7 +102,7 @@ export default function SpecialsImageViewer({ image, heading, images, onSelectIm
             <button type="button" onClick={() => setZoomed(!zoomed)} aria-label={zoomed ? "Fit image to screen" : "Zoom in on image"}
               className={`relative mx-auto block bg-white ${zoomed ? "cursor-zoom-out" : "cursor-zoom-in"}`}
               style={{ aspectRatio, width: zoomed ? "250%" : "100%", maxWidth: zoomed ? "none" : undefined, maxHeight: zoomed ? "none" : "60svh" }}>
-              <Image src={image.src} alt={image.alt} fill className="object-contain" sizes={zoomed ? "250vw" : "100vw"} priority
+              <Image src={detailSrc} alt={image.alt} fill unoptimized={Boolean(image.detailSrc)} className="object-contain" sizes={zoomed ? "250vw" : "100vw"} priority
                 onLoad={(event) => {
                   const { naturalWidth, naturalHeight } = event.currentTarget;
                   if (naturalWidth && naturalHeight) setAspectRatio(naturalWidth / naturalHeight);

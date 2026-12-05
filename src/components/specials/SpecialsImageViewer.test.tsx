@@ -4,7 +4,6 @@ import { afterEach, expect, it, vi } from "vitest";
 import SpecialsImageViewer from "./SpecialsImageViewer";
 import { biWeeklySpecials } from "@/data/specials";
 
-vi.mock("next/image", () => ({ default: () => null }));
 afterEach(cleanup);
 
 it("opens guided, navigates each item, and preserves the view choice across pages", () => {
@@ -16,7 +15,7 @@ it("opens guided, navigates each item, and preserves the view choice across page
   expect(screen.getByRole("button", { name: "Previous item" })).toBeDisabled();
   for (const region of biWeeklySpecials[0].guidedRegions!.slice(1)) {
     fireEvent.click(screen.getByRole("button", { name: "Next item" }));
-    expect(screen.getByRole("img")).toHaveAccessibleName(`${region.label}, enlarged ad region`);
+    expect(screen.getByRole("img", { name: `${region.label}, enlarged ad region` })).toHaveAttribute("src", region.src);
   }
   expect(screen.getByRole("button", { name: "Next item" })).toBeDisabled();
   expect(screen.queryByRole("button", { name: "Next ad page" })).not.toBeInTheDocument();
@@ -24,6 +23,7 @@ it("opens guided, navigates each item, and preserves the view choice across page
   expect(screen.getByRole("img")).toHaveAccessibleName(`${biWeeklySpecials[1].guidedRegions![0].label}, enlarged ad region`);
   fireEvent.click(screen.getByRole("button", { name: "Guided view: On" }));
   expect(screen.getByRole("button", { name: "Zoom in on image" })).toBeInTheDocument();
+  expect(screen.getByRole("img")).toHaveAttribute("src", biWeeklySpecials[1].detailSrc);
   rerender(<SpecialsImageViewer image={biWeeklySpecials[0]} onClose={onClose} />);
   expect(screen.getByRole("button", { name: "Guided view: Off" })).toHaveAttribute("aria-pressed", "false");
   fireEvent.click(screen.getByRole("button", { name: "Zoom in on image" }));
@@ -40,9 +40,9 @@ it("supports ads without regions", () => {
 
 it("defines complete, bounded item regions for both current ads", () => {
   for (const ad of biWeeklySpecials) {
-    // A shared panel can show multiple prices (sizes, grades, or bone-in/boneless).
+    // A guided panel can show multiple prices or an unpriced promotion.
     expect(ad.guidedRegions!.length).toBeGreaterThan(0);
-    expect(ad.guidedRegions!.length).toBeLessThanOrEqual(ad.textAlternative.offers.length);
+    expect(ad.guidedRegions!.length).toBeLessThanOrEqual(ad.textAlternative.offers.length + (ad.textAlternative.notices?.length ?? 0));
     for (const region of ad.guidedRegions!) {
       expect(region.x).toBeGreaterThanOrEqual(0);
       expect(region.y).toBeGreaterThanOrEqual(0);

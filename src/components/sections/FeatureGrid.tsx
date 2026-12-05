@@ -5,35 +5,42 @@ export default function FeatureGrid() {
   return (
     <section>
       <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-        {/* Row 1 - Left: Sandwich photo */}
+        {/* Row 1 - Left: Weekly specials photo */}
         <div className="relative order-1 md:order-none aspect-[3/2] md:aspect-[4/3]">
           <Image
-            src="/images/ad-images/2026-11-02_young_ratio.optimized-bac3a70429.webp"
-            alt="Thanksgiving turkey in pan with Whole Diestel turkey next to it"
+            src="/images/ad-images/2026-12-04.webp"
+            alt="Sliced standing rib roast on a wooden board with herbs and jus"
             fill
-            className="object-cover object-top"
+            className="object-cover"
             sizes="(max-width: 768px) 100vw, 50vw"
           />
         </div>
 
-        {/* Row 1 - Right: Order Online CTA */}
+        {/* Row 1 - Right: Specials CTA */}
         <div
           className="relative order-2 md:order-none flex aspect-[3/2] md:aspect-[4/3] items-center bg-[#6B4226] bg-cover bg-center px-6 py-12 md:px-[60px] md:py-14"
           style={{ backgroundImage: "url('/images/textures/wood-dark.optimized-911ef429f4.webp')" }}
         >
           <div className="mx-auto max-w-[600px] text-center text-white">
             <p className="font-barlow text-sm font-semibold uppercase tracking-[0.14em] md:text-xl">
-               Make your holiday centerpiece a fresh Diestel turkey
-            </p>
-            <p className="mt-2 font-barlow text-[21px] font-semibold uppercase tracking-[0.21em] text-white/85 md:mt-3 md:text-[28px]">
-             Diestel
+              100% Midwestern Beef
             </p>
             <h2 className="mt-3 font-zilla text-[42px] font-semibold leading-[1.02] text-white md:text-[62px]">
-              Fresh Turkeys
+              Standing Rib Roast
             </h2>
-            <p className="mt-2 font-heading text-[38px] font-bold uppercase tracking-[0.08em] text-[#f6e3b0] md:mt-3 md:text-[50px]">
-              $5.99 LB
-            </p>
+            <div className="mt-4 grid grid-cols-2 gap-4">
+              {[
+                { grade: "USDA Choice", price: "$30.99" },
+                { grade: "USDA Prime", price: "$34.99" },
+              ].map(({ grade, price }) => (
+                <div key={grade}>
+                  <p className="font-barlow text-sm font-semibold uppercase tracking-[0.1em] md:text-lg">{grade}</p>
+                  <p className="whitespace-nowrap font-heading text-3xl font-bold text-[#f6e3b0] md:text-4xl">
+                    {price} <span className="text-sm">LB</span>
+                  </p>
+                </div>
+              ))}
+            </div>
             <div className="mt-6 flex flex-col items-center gap-3 md:mt-8">
               <Link href="/specials?tab=weekly" className="btn-outline-white px-10 py-3 text-[1.05rem] md:text-[1.15rem]">
                 View Weekly Specials &gt;
