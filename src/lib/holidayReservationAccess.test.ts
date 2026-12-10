@@ -42,7 +42,11 @@ it.each(types)("protects the %s staff endpoint", async type => {
 it.each(types)("allows authenticated %s staff checkout during public closure", async type => {
   mocks.auth.mockResolvedValue(true);
   expect((await factory(type, true)(request())).status).toBe(200);
-  expect(mocks.pickup).toHaveBeenCalledWith(type, "2026-11-23", undefined, staffReservationPickupWindow);
+  if (type === "roast") {
+    expect(mocks.pickup).toHaveBeenCalledWith(type, "2026-11-23");
+  } else {
+    expect(mocks.pickup).toHaveBeenCalledWith(type, "2026-11-23", undefined, staffReservationPickupWindow);
+  }
   expect(mocks.call.mock.calls.length).toBeGreaterThan(0);
   if (type === "ham") expect(mocks.validateHam.mock.calls[0][0][0].variations[0]).toMatchObject({ inStock: false, stockQuantity: 20 });
   if (type === "turkey" || type === "turkey-breast") expect(mocks.validateTurkey.mock.calls[0]).toHaveLength(3);

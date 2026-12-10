@@ -47,5 +47,5 @@ export const reservationPickupWindows: Record<ReservationType, ReservationOrderi
   ham: { startDate: "2026-12-19", endDate: "2026-12-24" },
   turkey: { startDate: "2026-11-20", endDate: "2026-11-25" },
   "turkey-breast": { startDate: "2026-11-20", endDate: "2026-11-25" },
-  roast: { startDate: "2026-12-19", endDate: "2026-12-24" },
+  roast: { startDate: null, endDate: "2026-12-31" },
 };

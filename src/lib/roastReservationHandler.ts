@@ -5,7 +5,7 @@ import { NextResponse } from "next/server";
 import { getWooCommerceApi } from "@/lib/woocommerce";
 import { readStoreApiSession, writeStoreApiSession } from "@/lib/storeApiSession";
 import { StoreApiError, callStoreApi, StoreApiSession } from "@/lib/wooCommerceStoreApi";
-import { staffReservationPages, staffReservationPickupWindow, getReservationStoreLocation } from "@/data/storeLocations";
+import { staffReservationPages, getReservationStoreLocation } from "@/data/storeLocations";
 import { getPublicReservationOrderingStatus as getReservationOrderingStatus, isReservationPickupDateAllowed } from "@/utils/reservationOrdering";
 import { getGrade, getRoastSeasoning, getRoastEasyCarve } from "@/services/roastReservations";
 
@@ -91,7 +91,7 @@ export function createRoastReservationHandler(options: { staff?: boolean } = {})
       const notes = typeof body.notes === "string" ? body.notes.trim() : "";
       const items = body.items ?? [];
 
-      if (!isReservationPickupDateAllowed("roast", pickupDate, undefined, options.staff ? staffReservationPickupWindow : undefined)) {
+      if (!isReservationPickupDateAllowed("roast", pickupDate)) {
         return respond({ message: "Choose a pickup date within the current reservation window." }, 400, session);
       }
       if (!firstName || !lastName || (email !== "" && !/^\S+@\S+\.\S+$/.test(email))) {

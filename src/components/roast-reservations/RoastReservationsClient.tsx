@@ -1,7 +1,5 @@
 "use client";
 
-import { staffReservationPickupWindow } from "@/data/storeLocations";
-
 import { roastBoneCount, sortRoastsByBoneCount } from "@/utils/roastOptions";
 import ReservationPricingPanel from "@/components/reservations/ReservationPricingPanel";
 import CollectionNotice from "@/components/privacy/CollectionNotice";
@@ -36,7 +34,7 @@ export default function RoastReservationsClient({ products, initialStoreLocation
   const router = useRouter();
   const publicOrdering = useReservationOrdering("roast");
   const ordering = staff ? { isOpen: true, message: "Staff holiday reservations" } : publicOrdering;
-  const pickupDateBounds = getReservationPickupDateBounds("roast", undefined, staff ? staffReservationPickupWindow : undefined);
+  const pickupDateBounds = getReservationPickupDateBounds("roast");
   const [pickupDate, setPickupDate] = useState("");
   const [storeLocationId, setStoreLocationId] = useState(initialStoreLocationId ?? "");
   const [firstName, setFirstName] = useState("");

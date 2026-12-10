@@ -17,7 +17,7 @@ it.each(["roast", "ham"] as const)("opens public %s ordering December 3 through 
   }
 });
 
-it.each(["roast", "ham"] as const)("allows public %s pickup December 19 through 24", type => {
+it("allows public ham pickup December 19 through 24", () => {
   const now = new Date("2026-12-03T18:00:00Z");
   for (const [date, allowed] of [
     ["2026-12-18", false],
@@ -25,6 +25,19 @@ it.each(["roast", "ham"] as const)("allows public %s pickup December 19 through 
     ["2026-12-24", true],
     ["2026-12-25", false],
   ] as const) {
-    expect(isReservationPickupDateAllowed(type, date, now)).toBe(allowed);
+    expect(isReservationPickupDateAllowed("ham", date, now)).toBe(allowed);
   }
+});
+
+it("allows roast pickup from Pacific today through December 31", () => {
+  const now = new Date("2026-12-08T18:00:00Z");
+  for (const [date, allowed] of [
+    ["2026-12-07", false],
+    ["2026-12-08", true],
+    ["2026-12-31", true],
+    ["2027-01-01", false],
+  ] as const) {
+    expect(isReservationPickupDateAllowed("roast", date, now)).toBe(allowed);
+  }
+  expect(isReservationPickupDateAllowed("roast", "2026-12-08", new Date("2026-12-09T08:00:00Z"))).toBe(false);
 });
