@@ -304,34 +304,62 @@ export const biWeeklySpecials: SpecialImage[] = [
   }
 ];
 
+const weekendAdPath = "/images/specials/weekend/12-12-26";
+const weekendEffectiveDates = "Prices effective Saturday, December 12 through Sunday, December 13, 2026 only.";
+
 export const weekendSpecials: SpecialImage[] = [
- /* {
-    id: "special-1",
-    src: "/images/specials/weekend/weekend1.jpg",
-    alt: "Weekend two-day sale ad, page 1 of 2: raw shrimp, June 13–14, 2026",
-    title: "Fresh Seafood Favorites",
+  {
+    id: "weekend-12-12-26-1",
+    src: `${weekendAdPath}/page1.webp`,
+    detailSrc: `${weekendAdPath}/page1-hd.webp`,
+    title: "Marinated Chicken Breast",
+    alt: "December 12–13 weekend sale, page 1 of 3. Marinated boneless skinless chicken breast.",
+    guidedRegions: [
+      { label: "Marinated Chicken Breast", x: 0, y: 39.42, width: 100, height: 60.58, src: `${weekendAdPath}/page1-item-1.webp` },
+    ],
     textAlternative: {
-      heading: "Butcher Shop — Saturday & Sunday Savings — 2 Day Sale!",
-      effectiveDates: "Prices effective Saturday, June 13 through Sunday, June 14, 2026 only.",
-      introduction: "Iowa Meat Farms & Siesel’s Meats. Since 1968 for serious cooks.",
+      heading: "Savory Goodness",
+      effectiveDates: weekendEffectiveDates,
       offers: [
-        { name: "Raw Shrimp", price: "$19.99 per lb.", details: "Mexican wild, peeled & deveined, 16–20 count. Fresh seafood favorites: fresh, wild-caught shrimp that are peeled and deveined for convenience, perfect for grilling, sautéing, or a great addition to any meal." },
+        { name: "Marinated Boneless Skinless Chicken Breast", price: "$4.49 per lb.", details: "Bourbon, rosemary garlic, and assorted flavors." },
       ],
     },
   },
   {
-    id: "special-2",
-    src: "/images/specials/weekend/weekend2.jpg",
-    alt: "Weekend two-day sale ad, page 2 of 2: marinated tri-tip",
-    title: "Marinated Tri-Tip",
+    id: "weekend-12-12-26-2",
+    src: `${weekendAdPath}/page2.webp`,
+    detailSrc: `${weekendAdPath}/page2-hd.webp`,
+    title: "T-Bone & Porterhouse Steaks",
+    alt: "December 12–13 weekend sale, page 2 of 3. USDA Choice T-bone and porterhouse steaks.",
+    guidedRegions: [
+      { label: "T-Bone & Porterhouse Steaks", x: 0, y: 39.42, width: 100, height: 60.58, src: `${weekendAdPath}/page2-item-1.webp` },
+    ],
     textAlternative: {
-      heading: "Something Sweet!",
-      effectiveDates: "Paired with the June 13–14, 2026 weekend ad. This image does not print a separate date range.",
+      heading: "Perfect Selection",
+      effectiveDates: weekendEffectiveDates,
       offers: [
-        { name: "Marinated Tri-Tip", price: "$16.99 per lb.", details: "USDA Choice, Midwestern Angus beef. Hawaiian & assorted flavors. A flavorful beef cut soaked in marinade for extra tenderness and taste, perfect for grilling or roasting." },
+        { name: "T-Bone Steak", price: "$22.99 per lb.", details: "USDA Choice, 100% Midwestern Angus beef." },
+        { name: "Porterhouse Steak", price: "$23.99 per lb.", details: "USDA Choice, 100% Midwestern Angus beef." },
       ],
     },
-  },*/
+  },
+  {
+    id: "weekend-12-12-26-3",
+    src: `${weekendAdPath}/page3.webp`,
+    detailSrc: `${weekendAdPath}/page3-hd.webp`,
+    title: "Bone-In Pork Loin Chop",
+    alt: "December 12–13 weekend sale, page 3 of 3. Heritage breed bone-in pork loin chop.",
+    guidedRegions: [
+      { label: "Bone-In Pork Loin Chop", x: 0, y: 39.42, width: 100, height: 60.58, src: `${weekendAdPath}/page3-item-1.webp` },
+    ],
+    textAlternative: {
+      heading: "Savor the Flavor",
+      effectiveDates: weekendEffectiveDates,
+      offers: [
+        { name: "Bone-In Pork Loin Chop", price: "$6.99 per lb.", details: "Heritage breed pork." },
+      ],
+    },
+  },
 ];
 
 export const specialsCategories: SpecialsCategory[] = [
