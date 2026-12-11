@@ -17,16 +17,16 @@ import type { TurkeyReservationProduct } from "@/services/turkeyReservations";
 import ReservationArticle from "@/components/reservations/ReservationArticle";
 import PickupStoreSelector from "@/components/reservations/PickupStoreSelector";
 import { useReservationOrdering } from "@/hooks/useReservationOrdering";
-import { getReservationOrderingStatus, getReservationPickupDateBounds } from "@/utils/reservationOrdering";
+import { getReservationOrderingStatus, getReservationPickupDateBounds, getScheduledOrderingStatus, type ReservationSchedule } from "@/utils/reservationOrdering";
 
 type Props = {
   products: TurkeyReservationProduct[];
   initialStoreLocationId?: string;
-  staff?: boolean;
+  staff?: boolean; schedule?: ReservationSchedule;
   awaitingStore?: boolean;
 };
 
-export default function TurkeyBreastReservationsClient({ products: parentProducts, initialStoreLocationId, awaitingStore = false, staff = false }: Props) {
+export default function TurkeyBreastReservationsClient({ products: parentProducts, initialStoreLocationId, awaitingStore = false, staff = false, schedule }: Props) {
   const validationProps = useAccessibleValidation();
   const products = useMemo(() => parentProducts.flatMap(parent => parent.variations
     ? parent.variations.map(variation => ({
@@ -39,9 +39,9 @@ export default function TurkeyBreastReservationsClient({ products: parentProduct
   const label = "Turkey Breast";
   const plural = "Turkey Breasts";
   const router = useRouter();
-  const publicOrdering = useReservationOrdering(reservationType);
-  const ordering = staff ? { isOpen: true, message: "Staff holiday reservations" } : publicOrdering;
-  const pickupDateBounds = getReservationPickupDateBounds(reservationType, undefined, staff ? staffReservationPickupWindow : undefined);
+  const publicOrdering = useReservationOrdering(reservationType, schedule);
+  const ordering = staff && !schedule ? { isOpen: true, message: "Staff holiday reservations" } : publicOrdering;
+  const pickupDateBounds = getReservationPickupDateBounds(reservationType, undefined, schedule?.pickup ?? (staff ? staffReservationPickupWindow : undefined));
   const [pickupDate, setPickupDate] = useState("");
   const [storeLocationId, setStoreLocationId] = useState(initialStoreLocationId ?? "");
   const [firstName, setFirstName] = useState("");
@@ -104,8 +104,8 @@ export default function TurkeyBreastReservationsClient({ products: parentProduct
       setError("Enter your first and last name.");
       return;
     }
-    const currentOrdering = getReservationOrderingStatus(reservationType);
-    if (!staff && !currentOrdering.isOpen) {
+    const currentOrdering = schedule ? getScheduledOrderingStatus(reservationType, schedule) : getReservationOrderingStatus(reservationType);
+    if ((schedule || !staff) && !currentOrdering.isOpen) {
       setError(currentOrdering.message);
       return;
     }

@@ -1,3 +1,4 @@
+import { loadReservationSchedule } from "@/lib/reservationSchedule";
 import HolidayOrderingClosed from "@/components/reservations/HolidayOrderingClosed";
 import { localHolidayOrderingEnabled, publicHolidayOrderingClosed } from "@/config/reservationAvailability";
 import ReservationStoreDialog from "@/components/reservations/ReservationStoreDialog";
@@ -15,13 +16,14 @@ export const metadata: Metadata = {
 };
 
 export default async function HamReservationsPage({ searchParams }: { searchParams: Promise<{ store?: string }> }) {
-  if (publicHolidayOrderingClosed) return <div className="bg-white px-5 py-10"><HolidayOrderingClosed /></div>;
+  const schedule = await loadReservationSchedule("ham");
+  if (!schedule && publicHolidayOrderingClosed) return <div className="bg-white px-5 py-10"><HolidayOrderingClosed /></div>;
   const params = await searchParams;
   const store = getReservationStoreLocation(params.store);
   if (!store) {
     return (
       <>
-        <HamReservationsClient products={[]} awaitingStore />
+        <HamReservationsClient schedule={schedule} products={[]} awaitingStore />
         <ReservationStoreDialog />
       </>
     );
@@ -46,5 +48,5 @@ export default async function HamReservationsPage({ searchParams }: { searchPara
 
   const sampleCatalog = localHolidayOrderingEnabled && !products.some(product =>
     product.variations.some(variation => variation.inStock && (!variation.stockManaged || (variation.stockQuantity ?? 0) > 0)));
-  return <HamReservationsClient key={store.id} products={sampleCatalog ? localHamProducts : products} initialStoreLocationId={store.id} sampleCatalog={sampleCatalog} />;
+  return <HamReservationsClient schedule={schedule} key={store.id} products={sampleCatalog ? localHamProducts : products} initialStoreLocationId={store.id} sampleCatalog={sampleCatalog} />;
 }

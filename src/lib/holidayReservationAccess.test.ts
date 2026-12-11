@@ -4,11 +4,12 @@ import { createHamReservationHandler } from "./hamReservationHandler";
 import { createRoastReservationHandler } from "./roastReservationHandler";
 import { createTurkeyReservationHandler } from "./turkeyReservationHandler";
 
-const mocks = vi.hoisted(() => ({ auth: vi.fn(), call: vi.fn(), get: vi.fn(), hamProducts: vi.fn(), validateHam: vi.fn(), validateTurkey: vi.fn(), pickup: vi.fn() }));
+const mocks = vi.hoisted(() => ({ auth: vi.fn(), schedule: vi.fn(), call: vi.fn(), get: vi.fn(), hamProducts: vi.fn(), validateHam: vi.fn(), validateTurkey: vi.fn(), pickup: vi.fn() }));
 vi.mock("@/config/reservationAvailability", async original => ({
   ...await original<typeof import("@/config/reservationAvailability")>(),
   publicHolidayOrderingClosed: true,
 }));
+vi.mock("@/lib/reservationSchedule", () => ({ loadReservationSchedule: mocks.schedule }));
 vi.mock("@/lib/staffTurkeyAuth", () => ({ isStaffTurkeyAuthenticated: mocks.auth, isSameOriginRequest: (r: Request) => r.headers.get("origin") === new URL(r.url).origin }));
 vi.mock("@/lib/storeApiSession", () => ({ readStoreApiSession: async () => ({}), writeStoreApiSession: (r: unknown) => r }));
 vi.mock("@/lib/wooCommerceStoreApi", () => ({ callStoreApi: mocks.call, StoreApiError: class extends Error {} }));
@@ -19,7 +20,7 @@ vi.mock("@/services/roastReservations", () => ({ getGrade: () => "USDA Prime", g
 vi.mock("@/utils/reservationOrdering", async original => ({ ...await original<typeof import("@/utils/reservationOrdering")>(), isReservationPickupDateAllowed: mocks.pickup }));
 
 beforeEach(() => {
-  vi.clearAllMocks(); mocks.auth.mockResolvedValue(false); mocks.pickup.mockReturnValue(true);
+  vi.clearAllMocks(); mocks.schedule.mockResolvedValue(undefined); mocks.auth.mockResolvedValue(false); mocks.pickup.mockReturnValue(true);
   mocks.call.mockResolvedValue({ session: {}, data: { order_id: 123, order_key: "test-order" } });
   mocks.validateHam.mockReturnValue(null); mocks.validateTurkey.mockResolvedValue(null);
   mocks.hamProducts.mockResolvedValue([{ id: 191, variations: [{ id: 2, inStock: false, stockManaged: true, stockQuantity: 20 }] }]);
@@ -63,4 +64,27 @@ it.each(types)("retains normal %s stock validation for staff", async type => {
   mocks.get.mockResolvedValue({ data: { id: 191, name: "Roast - Siesel's", status: "publish", type: "variable", categories: [{ id: 41 }], manage_stock: true, stock_quantity: 0, stock_status: "outofstock" } });
   expect((await factory(type, true)(request())).status).toBe(400);
   expect(mocks.call).not.toHaveBeenCalled();
+});
+
+it.each(types)("blocks public and staff %s checkout when the saved schedule is disabled", async type => {
+  mocks.auth.mockResolvedValue(true);
+  mocks.schedule.mockResolvedValue({
+    enabled: false,
+    ordering: { startDate: null, endDate: null },
+    pickup: { startDate: null, endDate: null },
+  });
+  expect((await factory(type, false)(request())).status).toBe(403);
+  expect((await factory(type, true)(request())).status).toBe(403);
+  expect(mocks.call).not.toHaveBeenCalled();
+});
+
+it.each(types)("uses the configured %s pickup bounds in checkout", async type => {
+  const pickup = { startDate: "2026-11-23", endDate: "2026-11-25" };
+  mocks.schedule.mockResolvedValue({ enabled: true, ordering: { startDate: null, endDate: null }, pickup });
+  mocks.auth.mockResolvedValue(true);
+  for (const staff of [false, true]) {
+    expect((await factory(type, staff)(request())).status).toBe(200);
+  }
+  expect(mocks.pickup).toHaveBeenCalledTimes(2);
+  expect(mocks.pickup).toHaveBeenCalledWith(type, "2026-11-23", undefined, pickup);
 });

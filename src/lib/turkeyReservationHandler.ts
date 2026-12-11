@@ -1,3 +1,4 @@
+import { loadReservationSchedule } from "@/lib/reservationSchedule";
 import { normalizeReservationPhone, RESERVATION_PHONE_ERROR } from "@/utils/reservationPhone";
 import { NextResponse } from "next/server";
 
@@ -5,7 +6,7 @@ import { readStoreApiSession, writeStoreApiSession } from "@/lib/storeApiSession
 import { StoreApiError, callStoreApi, StoreApiSession } from "@/lib/wooCommerceStoreApi";
 import { validateTurkeyReservationLines, type TurkeyReservationType } from "@/services/turkeyReservations";
 import { staffReservationPages, staffReservationPickupWindow, getReservationStoreLocation } from "@/data/storeLocations";
-import { getPublicReservationOrderingStatus as getReservationOrderingStatus } from "@/utils/reservationOrdering";
+import { getPublicReservationOrderingStatus as getReservationOrderingStatus, getScheduledOrderingStatus } from "@/utils/reservationOrdering";
 import { isReservationPickupDateAllowed } from "@/utils/reservationOrdering";
 import { isSameOriginRequest, isStaffTurkeyAuthenticated } from "@/lib/staffTurkeyAuth";
 
@@ -50,8 +51,9 @@ return async function POST(request: Request) {
   let session = await readStoreApiSession(SESSION_COOKIE_PREFIX);
 
   try {
-    const ordering = getReservationOrderingStatus(type);
-    if (!options.staff && !ordering.isOpen) {
+    const schedule = await loadReservationSchedule(type);
+    const ordering = schedule ? getScheduledOrderingStatus(type, schedule) : getReservationOrderingStatus(type);
+    if ((schedule || !options.staff) && !ordering.isOpen) {
       return reservationResponse({ message: ordering.message }, 403, session);
     }
     const body = (await request.json()) as ReservationRequest;
@@ -70,7 +72,7 @@ return async function POST(request: Request) {
       }))
       .filter(item => item.quantity > 0);
 
-    if (!isReservationPickupDateAllowed(type, pickupDate, undefined, options.staff ? staffReservationPickupWindow : undefined)) {
+    if (!isReservationPickupDateAllowed(type, pickupDate, undefined, schedule?.pickup ?? (options.staff ? staffReservationPickupWindow : undefined))) {
       return reservationResponse({ message: "Choose a pickup date within the current reservation window." }, 400, session);
     }
 

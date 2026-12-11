@@ -94,3 +94,14 @@ export function isReservationPickupDateAllowed(
   const { minDate, maxDate } = getReservationPickupDateBounds(type, now, window);
   return date >= minDate && (!maxDate || date <= maxDate);
 }
+
+export type ReservationSchedule = {
+  enabled: boolean;
+  ordering: ReservationOrderingWindow;
+  pickup: ReservationOrderingWindow;
+};
+
+export function getScheduledOrderingStatus(type: ReservationType, schedule: ReservationSchedule, now = new Date()) {
+  return schedule.enabled ? getReservationOrderingStatus(type, now, schedule.ordering) :
+    { isOpen: false, message: holidayOrderingClosedMessage };
+}

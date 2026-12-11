@@ -1,3 +1,4 @@
+import { loadReservationSchedule } from "@/lib/reservationSchedule";
 import { isSameOriginRequest, isStaffTurkeyAuthenticated } from "@/lib/staffTurkeyAuth";
 import { reservationProductMatchesStore } from "@/config/reservationProducts";
 import { normalizeReservationPhone, RESERVATION_PHONE_ERROR } from "@/utils/reservationPhone";
@@ -6,7 +7,7 @@ import { getWooCommerceApi } from "@/lib/woocommerce";
 import { readStoreApiSession, writeStoreApiSession } from "@/lib/storeApiSession";
 import { StoreApiError, callStoreApi, StoreApiSession } from "@/lib/wooCommerceStoreApi";
 import { staffReservationPages, getReservationStoreLocation } from "@/data/storeLocations";
-import { getPublicReservationOrderingStatus as getReservationOrderingStatus, isReservationPickupDateAllowed } from "@/utils/reservationOrdering";
+import { getPublicReservationOrderingStatus as getReservationOrderingStatus, isReservationPickupDateAllowed, getScheduledOrderingStatus } from "@/utils/reservationOrdering";
 import { getGrade, getRoastSeasoning, getRoastEasyCarve } from "@/services/roastReservations";
 
 export function createRoastReservationHandler(options: { staff?: boolean } = {}) {
@@ -77,8 +78,9 @@ export function createRoastReservationHandler(options: { staff?: boolean } = {})
     let session = await readStoreApiSession(SESSION_COOKIE_PREFIX);
 
     try {
-      const ordering = getReservationOrderingStatus("roast");
-      if (!options.staff && !ordering.isOpen) {
+      const schedule = await loadReservationSchedule("roast");
+      const ordering = schedule ? getScheduledOrderingStatus("roast", schedule) : getReservationOrderingStatus("roast");
+      if ((schedule || !options.staff) && !ordering.isOpen) {
         return respond({ message: ordering.message }, 403, session);
       }
       const body = (await request.json()) as RequestBody;
@@ -91,7 +93,10 @@ export function createRoastReservationHandler(options: { staff?: boolean } = {})
       const notes = typeof body.notes === "string" ? body.notes.trim() : "";
       const items = body.items ?? [];
 
-      if (!isReservationPickupDateAllowed("roast", pickupDate)) {
+      const pickupAllowed = schedule
+        ? isReservationPickupDateAllowed("roast", pickupDate, undefined, schedule.pickup)
+        : isReservationPickupDateAllowed("roast", pickupDate);
+      if (!pickupAllowed) {
         return respond({ message: "Choose a pickup date within the current reservation window." }, 400, session);
       }
       if (!firstName || !lastName || (email !== "" && !/^\S+@\S+\.\S+$/.test(email))) {

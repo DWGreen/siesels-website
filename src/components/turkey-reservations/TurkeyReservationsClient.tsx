@@ -17,25 +17,25 @@ import type { TurkeyReservationProduct } from "@/services/turkeyReservations";
 import ReservationArticle from "@/components/reservations/ReservationArticle";
 import PickupStoreSelector from "@/components/reservations/PickupStoreSelector";
 import { useReservationOrdering } from "@/hooks/useReservationOrdering";
-import { getPublicReservationOrderingStatus as getReservationOrderingStatus, getReservationPickupDateBounds } from "@/utils/reservationOrdering";
+import { getPublicReservationOrderingStatus as getReservationOrderingStatus, getReservationPickupDateBounds, getScheduledOrderingStatus, type ReservationSchedule } from "@/utils/reservationOrdering";
 import { publicTurkeyReservationsSoldOut, turkeySoldOutMessage } from "@/config/reservationAvailability";
 
 type Props = {
   products: TurkeyReservationProduct[];
   initialStoreLocationId?: string;
   awaitingStore?: boolean;
-  staff?: boolean;
+  staff?: boolean; schedule?: ReservationSchedule;
 };
 
-export default function TurkeyReservationsClient({ products, initialStoreLocationId, awaitingStore = false, staff = false }: Props) {
+export default function TurkeyReservationsClient({ products, initialStoreLocationId, awaitingStore = false, staff = false, schedule }: Props) {
   const validationProps = useAccessibleValidation();
   const reservationType = "turkey";
   const label = "Diestel Turkey";
   const plural = "Diestel Turkeys";
   const router = useRouter();
-  const publicOrdering = useReservationOrdering(reservationType);
-  const ordering = staff ? { isOpen: true, message: "Staff turkey reservations" } : publicOrdering;
-  const pickupDateBounds = getReservationPickupDateBounds(reservationType, undefined, staff ? staffReservationPickupWindow : undefined);
+  const publicOrdering = useReservationOrdering(reservationType, schedule);
+  const ordering = staff && !schedule ? { isOpen: true, message: "Staff turkey reservations" } : publicOrdering;
+  const pickupDateBounds = getReservationPickupDateBounds(reservationType, undefined, schedule?.pickup ?? (staff ? staffReservationPickupWindow : undefined));
   const [pickupDate, setPickupDate] = useState("");
   const [storeLocationId, setStoreLocationId] = useState(initialStoreLocationId ?? "");
   const [firstName, setFirstName] = useState("");
@@ -91,8 +91,8 @@ export default function TurkeyReservationsClient({ products, initialStoreLocatio
       setError("Enter your first and last name.");
       return;
     }
-    const currentOrdering = getReservationOrderingStatus(reservationType);
-    if (!staff && !currentOrdering.isOpen) {
+    const currentOrdering = schedule ? getScheduledOrderingStatus(reservationType, schedule) : getReservationOrderingStatus(reservationType);
+    if ((schedule || !staff) && !currentOrdering.isOpen) {
       setError(currentOrdering.message);
       return;
     }

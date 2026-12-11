@@ -5,7 +5,6 @@ import { proxy, config } from "./proxy";
 
 describe("disabled public features", () => {
   it.each([
-    "/turkey-reservations", "/turkey-breast-reservations", "/api/turkey-reservations", "/api/turkey-breast-reservations",
     "/gift-cards", "/sandwiches", "/sandwiches/build", "/sandwiches/customize", "/sandwiches/checkout", "/sandwiches/checkout/success",
     "/cooking", "/cooking/collections/dinner", "/cooking/my-menu", "/recipes",
     "/api/gift-cards/checkout", "/api/recipes", "/api/recipes/123/ratings",
@@ -20,7 +19,7 @@ describe("disabled public features", () => {
       if (path.startsWith("/api/")) expect(await response.json()).toEqual({ message: "Not found." });
     }
   });
-  it.each(["/ham-reservations", "/roast-reservations", "/turducken", "/api/ham-reservations", "/api/roast-reservations"])(
+  it.each(["/turkey-reservations", "/turkey-breast-reservations", "/api/turkey-reservations", "/api/turkey-breast-reservations", "/ham-reservations", "/roast-reservations", "/turducken", "/api/ham-reservations", "/api/roast-reservations"])(
     "routes configured public page %s through the visibility check",
     path => {
       expect(unstable_doesMiddlewareMatch({ config, url: `https://example.test${path}` })).toBe(true);

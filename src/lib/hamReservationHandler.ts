@@ -1,3 +1,4 @@
+import { loadReservationSchedule } from "@/lib/reservationSchedule";
 import { isSameOriginRequest, isStaffTurkeyAuthenticated } from "@/lib/staffTurkeyAuth";
 import { normalizeReservationPhone, RESERVATION_PHONE_ERROR } from "@/utils/reservationPhone";
 import { NextResponse } from "next/server";
@@ -5,7 +6,7 @@ import { staffReservationPages, staffReservationPickupWindow, getReservationStor
 import { readStoreApiSession, writeStoreApiSession } from "@/lib/storeApiSession";
 import { callStoreApi, StoreApiError, StoreApiSession } from "@/lib/wooCommerceStoreApi";
 import { getHamReservationProducts, validateHamReservationLines } from "@/services/hamReservations";
-import { getPublicReservationOrderingStatus as getReservationOrderingStatus, isReservationPickupDateAllowed } from "@/utils/reservationOrdering";
+import { getPublicReservationOrderingStatus as getReservationOrderingStatus, isReservationPickupDateAllowed, getScheduledOrderingStatus } from "@/utils/reservationOrdering";
 
 export function createHamReservationHandler(options: { staff?: boolean } = {}) {
   const SESSION_COOKIE_PREFIX = options.staff ? "wc_staff_ham_reservation" : "wc_ham_reservation";
@@ -21,8 +22,9 @@ export function createHamReservationHandler(options: { staff?: boolean } = {}) {
     }
     let session = await readStoreApiSession(SESSION_COOKIE_PREFIX);
     try {
-      const ordering = getReservationOrderingStatus("ham");
-      if (!options.staff && !ordering.isOpen) return respond({ message: ordering.message }, 403, session);
+      const schedule = await loadReservationSchedule("ham");
+      const ordering = schedule ? getScheduledOrderingStatus("ham", schedule) : getReservationOrderingStatus("ham");
+      if ((schedule || !options.staff) && !ordering.isOpen) return respond({ message: ordering.message }, 403, session);
       const body = await request.json();
       const pickupDate = typeof body.pickupDate === "string" ? body.pickupDate : "";
       const store = getReservationStoreLocation(body.storeLocationId);
@@ -32,7 +34,7 @@ export function createHamReservationHandler(options: { staff?: boolean } = {}) {
       const phone = normalizeReservationPhone(body.customer?.phone);
       const notes = typeof body.notes === "string" ? body.notes.trim() : "";
       const items: Array<{ productId: number; variationId: number; quantity: number }> = Array.isArray(body.items) ? body.items : [];
-      if (!isReservationPickupDateAllowed("ham", pickupDate, undefined, options.staff ? staffReservationPickupWindow : undefined)) {
+      if (!isReservationPickupDateAllowed("ham", pickupDate, undefined, schedule?.pickup ?? (options.staff ? staffReservationPickupWindow : undefined))) {
         return respond({ message: "Choose a pickup date within the current reservation window." }, 400, session);
       }
       if (!store || !firstName || !lastName || (email !== "" && !/^\S+@\S+\.\S+$/.test(email))) {

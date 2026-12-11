@@ -19,10 +19,10 @@ import ReservationArticle from "@/components/reservations/ReservationArticle";
 import ReservationChoiceTiles from "@/components/reservations/ReservationChoiceTiles";
 import PickupStoreSelector from "@/components/reservations/PickupStoreSelector";
 import { useReservationOrdering } from "@/hooks/useReservationOrdering";
-import { getReservationOrderingStatus, getReservationPickupDateBounds, isReservationPickupDateAllowed } from "@/utils/reservationOrdering";
+import { getReservationOrderingStatus, getReservationPickupDateBounds, isReservationPickupDateAllowed, getScheduledOrderingStatus, type ReservationSchedule } from "@/utils/reservationOrdering";
 
 type SelectedHam = { productId: number; variationId: number; quantity: number };
-type Props = { products: HamReservationProduct[]; initialStoreLocationId?: string; staff?: boolean; awaitingStore?: boolean; sampleCatalog?: boolean };
+type Props = { products: HamReservationProduct[]; initialStoreLocationId?: string; staff?: boolean; schedule?: ReservationSchedule; awaitingStore?: boolean; sampleCatalog?: boolean };
 
 const hamImage = "/images/products/kruse-ham.optimized-23bbc43576.webp";
 const fieldClass = "mt-2 block w-full min-w-0 border border-neutral-950 bg-white px-3 py-3 text-sm font-normal normal-case tracking-normal";
@@ -46,12 +46,12 @@ function matchesSelections(variation: HamReservationVariation, selections: Recor
   return names.every(name => variation.attributes.some(({ attribute, value }) => attribute === name && value === selections[name]));
 }
 
-export default function HamReservationsClient({ products, initialStoreLocationId, awaitingStore = false, staff = false, sampleCatalog = false }: Props) {
+export default function HamReservationsClient({ products, initialStoreLocationId, awaitingStore = false, staff = false, schedule, sampleCatalog = false }: Props) {
   const validationProps = useAccessibleValidation();
   const router = useRouter();
-  const publicOrdering = useReservationOrdering("ham");
-  const ordering = staff ? { isOpen: true, message: "Staff holiday reservations" } : publicOrdering;
-  const pickupDateBounds = getReservationPickupDateBounds("ham", undefined, staff ? staffReservationPickupWindow : undefined);
+  const publicOrdering = useReservationOrdering("ham", schedule);
+  const ordering = staff && !schedule ? { isOpen: true, message: "Staff holiday reservations" } : publicOrdering;
+  const pickupDateBounds = getReservationPickupDateBounds("ham", undefined, schedule?.pickup ?? (staff ? staffReservationPickupWindow : undefined));
   const [items, setItems] = useState<SelectedHam[]>([]);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [productId, setProductId] = useState<number | null>(null);
@@ -178,8 +178,8 @@ export default function HamReservationsClient({ products, initialStoreLocationId
     if (sampleCatalog) return;
     if (submittingRef.current) return;
     setError(null);
-    const currentOrdering = getReservationOrderingStatus("ham");
-    if (!staff && !currentOrdering.isOpen) {
+    const currentOrdering = schedule ? getScheduledOrderingStatus("ham", schedule) : getReservationOrderingStatus("ham");
+    if ((schedule || !staff) && !currentOrdering.isOpen) {
       setError(currentOrdering.message);
       return;
     }
@@ -195,7 +195,7 @@ export default function HamReservationsClient({ products, initialStoreLocationId
       setError("One of your ham selections is no longer available in that quantity.");
       return;
     }
-    if (!firstName.trim() || !lastName.trim() || !isReservationPickupDateAllowed("ham", pickupDate, undefined, staff ? staffReservationPickupWindow : undefined) ||
+    if (!firstName.trim() || !lastName.trim() || !isReservationPickupDateAllowed("ham", pickupDate, undefined, schedule?.pickup ?? (staff ? staffReservationPickupWindow : undefined)) ||
       !reservationStoreLocations.some(location => location.id === storeLocationId)) {
       setError("Enter your contact details and choose a valid pickup date and location.");
       return;

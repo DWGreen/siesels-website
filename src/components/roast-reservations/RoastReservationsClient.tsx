@@ -17,9 +17,9 @@ import ReservationArticle from "@/components/reservations/ReservationArticle";
 import ReservationChoiceTiles from "@/components/reservations/ReservationChoiceTiles";
 import PickupStoreSelector from "@/components/reservations/PickupStoreSelector";
 import { useReservationOrdering } from "@/hooks/useReservationOrdering";
-import { getReservationOrderingStatus, getReservationPickupDateBounds } from "@/utils/reservationOrdering";
+import { getReservationOrderingStatus, getReservationPickupDateBounds, getScheduledOrderingStatus, type ReservationSchedule } from "@/utils/reservationOrdering";
 
-type Props = { products: RoastReservationProduct[]; initialStoreLocationId?: string; staff?: boolean; awaitingStore?: boolean; sampleCatalog?: boolean };
+type Props = { products: RoastReservationProduct[]; initialStoreLocationId?: string; staff?: boolean; schedule?: ReservationSchedule; awaitingStore?: boolean; sampleCatalog?: boolean };
 type SelectedRoast = {
   productId: number;
   variationId: number;
@@ -29,12 +29,12 @@ type SelectedRoast = {
   easyCarve: boolean;
 };
 
-export default function RoastReservationsClient({ products, initialStoreLocationId, awaitingStore = false, staff = false, sampleCatalog = false }: Props) {
+export default function RoastReservationsClient({ products, initialStoreLocationId, awaitingStore = false, staff = false, schedule, sampleCatalog = false }: Props) {
   const validationProps = useAccessibleValidation();
   const router = useRouter();
-  const publicOrdering = useReservationOrdering("roast");
-  const ordering = staff ? { isOpen: true, message: "Staff holiday reservations" } : publicOrdering;
-  const pickupDateBounds = getReservationPickupDateBounds("roast");
+  const publicOrdering = useReservationOrdering("roast", schedule);
+  const ordering = staff && !schedule ? { isOpen: true, message: "Staff holiday reservations" } : publicOrdering;
+  const pickupDateBounds = getReservationPickupDateBounds("roast", undefined, schedule?.pickup);
   const [pickupDate, setPickupDate] = useState("");
   const [storeLocationId, setStoreLocationId] = useState(initialStoreLocationId ?? "");
   const [firstName, setFirstName] = useState("");
@@ -122,8 +122,8 @@ export default function RoastReservationsClient({ products, initialStoreLocation
       setError("Enter your first and last name.");
       return;
     }
-    const currentOrdering = getReservationOrderingStatus("roast");
-    if (!staff && !currentOrdering.isOpen) {
+    const currentOrdering = schedule ? getScheduledOrderingStatus("roast", schedule) : getReservationOrderingStatus("roast");
+    if ((schedule || !staff) && !currentOrdering.isOpen) {
       setError(currentOrdering.message);
       return;
     }
