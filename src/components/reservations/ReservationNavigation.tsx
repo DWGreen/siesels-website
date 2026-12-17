@@ -4,7 +4,7 @@ import { useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Bird, Drumstick, Beef, Utensils, ChevronLeft, ChevronRight } from "lucide-react";
 import { publicReservationPages, reservationPagePaths, staffReservationPages, type ReservationType } from "@/data/storeLocations";
-import { StaffReservationContext } from "./StaffReservationContext";
+import { StaffReservationContext, useOrderingHref } from "./StaffReservationContext";
 
 const pages = [
   { type: "turkey", icon: Bird, label: "Turkey", href: reservationPagePaths.turkey },
@@ -16,6 +16,7 @@ const pages = [
 
 export default function ReservationNavigation({ current }: { current: ReservationType | "turducken" }) {
   const staff = useContext(StaffReservationContext);
+  const orderingHref = useOrderingHref();
   const visiblePages = staff ? staffReservationPages : publicReservationPages;
   const navigationPages = pages.filter(page => visiblePages.includes(page.type));
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -53,7 +54,7 @@ export default function ReservationNavigation({ current }: { current: Reservatio
         {navigationPages.map((page, index) => (
           <li key={page.type} className={`relative shrink-0 ${index > 0 ? "-ml-2.5" : ""}`}>
             <Link
-              href={staff ? `/staff${page.href}${staff.storeId ? `?store=${encodeURIComponent(staff.storeId)}` : ""}` : page.href}
+              href={orderingHref(page.href)}
               aria-current={page.type === current ? "page" : undefined}
               style={{
                 clipPath: "polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%, 12px 50%)",

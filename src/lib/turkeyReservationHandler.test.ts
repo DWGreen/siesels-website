@@ -10,7 +10,7 @@ vi.mock("@/utils/reservationOrdering", () => ({
   isReservationPickupDateAllowed: () => true,
 }));
 
-vi.mock("@/lib/staffTurkeyAuth", () => ({ isStaffTurkeyAuthenticated: mocks.staff, isSameOriginRequest: (request: Request) => request.headers.get("origin") === new URL(request.url).origin }));
+vi.mock("@/lib/staffAuth", () => ({ getStaffSession: mocks.staff, isSameOriginRequest: (request: Request) => request.headers.get("origin") === new URL(request.url).origin }));
 
 beforeEach(() => {
   vi.clearAllMocks();

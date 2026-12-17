@@ -8,7 +8,7 @@ vi.mock("@/config/reservationAvailability", async original => ({
   ...await original<typeof import("@/config/reservationAvailability")>(),
   publicHolidayOrderingClosed: true,
 }));
-vi.mock("@/lib/staffTurkeyAuth", () => ({ isStaffTurkeyAuthenticated: mocks.auth, getStaffTurkeyPassword: () => "configured" }));
+vi.mock("@/lib/staffAuth", () => ({ getStaffSession: mocks.auth }));
 vi.mock("@/services/turkeyReservations", () => ({ getTurkeyReservationProducts: mocks.turkey }));
 vi.mock("@/services/hamReservations", () => ({ getHamReservationProducts: mocks.ham }));
 vi.mock("@/services/roastReservations", () => ({ getRoastReservationProducts: mocks.roast }));
@@ -37,7 +37,7 @@ it("shows availability for ham and roast and keeps turducken call-to-order", asy
 });
 it.each(["turkey", "turkey-breast", "ham", "roast"] as const)("requires authentication before loading %s staff products", async type => {
   render(await StaffPage({ type, searchParams: Promise.resolve({ store: "siesels-meats" }) }));
-  expect(screen.getByLabelText("Staff password")).toHaveAttribute("type", "password");
+  expect(screen.getByRole("button", { name: "Sign in with WordPress" })).toBeInTheDocument();
   expect(mocks.turkey).not.toHaveBeenCalled(); expect(mocks.ham).not.toHaveBeenCalled(); expect(mocks.roast).not.toHaveBeenCalled();
 });
 it.each(["turkey", "turkey-breast", "ham", "roast"] as const)("preserves recorded inventory on the authenticated %s page", async type => {

@@ -1,7 +1,11 @@
+"use client";
+
+import { useOrderingHref } from "@/components/reservations/StaffReservationContext";
 import Image from "next/image";
 import Link from "next/link";
 
 export default function FeatureGrid() {
+  const orderingHref = useOrderingHref();
   return (
     <section>
       <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
@@ -68,7 +72,7 @@ export default function FeatureGrid() {
               Reserve your holiday meats in advance to ensure you have the perfect centerpiece for your festive meals.
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3 md:mt-8">
-              <Link href="/holiday-meats" className="btn-outline-white px-10 py-3 text-[1.05rem] md:text-[1.15rem]">
+              <Link href={orderingHref("/holiday-meats")} className="btn-outline-white px-10 py-3 text-[1.05rem] md:text-[1.15rem]">
               Holiday Meats &gt;
               </Link>
              

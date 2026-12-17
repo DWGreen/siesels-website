@@ -1,3 +1,6 @@
+"use client";
+
+import { useOrderingHref } from "@/components/reservations/StaffReservationContext";
 import Link from "next/link";
 import Image from "next/image";
 import { leftNavItems, rightNavItems, socialLinks } from "@/lib/navigation";
@@ -13,6 +16,9 @@ const iconMap = {
 } as const;
 
 export default function DesktopNav() {
+  const orderingHref = useOrderingHref();
+  const rightItems = orderingHref("/holiday-meats").startsWith("/staff")
+    ? [{ label: "Staff", href: "/staff" }, ...rightNavItems] : rightNavItems;
   return (
     <nav aria-label="Main navigation" className="mx-auto hidden max-w-7xl items-center justify-between px-6 py-6 lg:flex">
       {/* Left nav group */}
@@ -25,7 +31,7 @@ export default function DesktopNav() {
             {item.children ? (
               <>
                 <Link
-                  href={item.href}
+                  href={orderingHref(item.href)}
                   className="flex items-center gap-1 font-heading text-[15px] font-bold uppercase tracking-[0.13em] text-brand-white transition-colors hover:text-[#f8f0c6]"
                 >
                   {item.label}
@@ -46,7 +52,7 @@ export default function DesktopNav() {
               </>
             ) : (
               <Link
-                href={item.href}
+                href={orderingHref(item.href)}
                 className="font-heading text-[15px] font-bold uppercase tracking-[0.13em] text-brand-white transition-colors hover:text-[#f8f0c6]"
               >
                 {item.label}
@@ -79,11 +85,11 @@ export default function DesktopNav() {
       </Link>
 
       {/* Right nav group + social icons */}
-      <ul className="flex flex-1 items-center justify-end gap-8">
-        {rightNavItems.map((item) => (
+      <ul className="flex flex-1 items-center justify-end gap-4 xl:gap-8">
+        {rightItems.map((item) => (
           <li key={item.label}>
             <Link
-              href={item.href}
+              href={orderingHref(item.href)}
               className="font-heading text-[15px] font-bold uppercase tracking-[0.13em] text-brand-white transition-colors hover:text-[#f8f0c6]"
             >
               {item.label}

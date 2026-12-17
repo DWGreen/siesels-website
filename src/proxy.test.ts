@@ -13,25 +13,32 @@ describe("disabled public features", () => {
   ])("blocks %s for reads and writes", async path => {
     expect(unstable_doesMiddlewareMatch({ config, url: `https://example.test${path}` })).toBe(true);
     for (const method of ["GET", "POST"]) {
-      const response = proxy(new NextRequest(`https://example.test${path}`, { method }));
+      const response = await proxy(new NextRequest(`https://example.test${path}`, { method }));
       expect(response.status).toBe(404);
       expect(response.headers.get("cache-control")).toBe("no-store");
       if (path.startsWith("/api/")) expect(await response.json()).toEqual({ message: "Not found." });
     }
   });
-  it.each(["/turkey-reservations", "/turkey-breast-reservations", "/api/turkey-reservations", "/api/turkey-breast-reservations", "/ham-reservations", "/roast-reservations", "/turducken", "/api/ham-reservations", "/api/roast-reservations"])(
+  it.each(["/holiday-meats", "/turkey-reservations", "/turkey-breast-reservations", "/api/turkey-reservations", "/api/turkey-breast-reservations", "/ham-reservations", "/roast-reservations", "/turducken", "/api/ham-reservations", "/api/roast-reservations"])(
     "routes configured public page %s through the visibility check",
-    path => {
+    async path => {
       expect(unstable_doesMiddlewareMatch({ config, url: `https://example.test${path}` })).toBe(true);
-      expect(proxy(new NextRequest(`https://example.test${path}`)).headers.get("x-middleware-next")).toBe("1");
+      expect((await proxy(new NextRequest(`https://example.test${path}`))).headers.get("x-middleware-next")).toBe("1");
     },
   );
   it.each([
-    "/", "/specials", "/holiday-meats", "/contact", "/api/contact",
-    "/staff/turkey-reservations", "/staff/turkey-breast-reservations", "/api/staff/turkey-reservations", "/api/staff/turkey-breast-reservations",
+    "/", "/specials", "/contact", "/api/contact",
     "/order-confirmation?orderType=turkey", "/sandwiches-other", "/images/recipes/pasta.jpg",
-  ])("preserves %s", path => {
+  ])("preserves %s", async path => {
     expect(unstable_doesMiddlewareMatch({ config, url: `https://example.test${path}` })).toBe(false);
-    expect(proxy(new NextRequest(`https://example.test${path}`)).headers.get("x-middleware-next")).toBe("1");
+    expect((await proxy(new NextRequest(`https://example.test${path}`))).headers.get("x-middleware-next")).toBe("1");
   });
+});
+
+it.each(["/staff", "/staff/ham-reservations", "/staff/auth/callback", "/api/staff/session", "/api/staff/turkey-reservations"])("keeps %s private and unindexed", async path => {
+  const url = `https://example.test${path}`;
+  expect(unstable_doesMiddlewareMatch({ config, url })).toBe(true);
+  const response = await proxy(new NextRequest(url));
+  expect(response.headers.get("cache-control")).toBe("private, no-store");
+  expect(response.headers.get("x-robots-tag")).toContain("noindex");
 });

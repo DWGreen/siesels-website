@@ -59,6 +59,7 @@ export async function callStoreApi<T>(
 
   const response = await fetch(`${getWpApiUrl()}${STORE_API_BASE}${path}`, {
     ...requestInit,
+    redirect: headers.has("X-Siesels-Staff-Session") ? "error" : requestInit.redirect,
     method,
     headers,
     cache: "no-store",

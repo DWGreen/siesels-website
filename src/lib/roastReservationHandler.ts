@@ -1,5 +1,5 @@
 import { loadReservationSchedule } from "@/lib/reservationSchedule";
-import { isSameOriginRequest, isStaffTurkeyAuthenticated } from "@/lib/staffTurkeyAuth";
+import { isSameOriginRequest, getStaffSession } from "@/lib/staffAuth";
 import { reservationProductMatchesStore } from "@/config/reservationProducts";
 import { normalizeReservationPhone, RESERVATION_PHONE_ERROR } from "@/utils/reservationPhone";
 import { NextResponse } from "next/server";
@@ -72,7 +72,8 @@ export function createRoastReservationHandler(options: { staff?: boolean } = {})
 
   return async function POST(request: Request) {
     if (options.staff && !staffReservationPages.includes("roast")) return NextResponse.json({ message: "Not found." }, { status: 404 });
-    if (options.staff && (!isSameOriginRequest(request) || !await isStaffTurkeyAuthenticated())) {
+    const staff = options.staff && isSameOriginRequest(request) ? await getStaffSession() : null;
+    if (options.staff && !staff) {
       return NextResponse.json({ message: "Sign in to staff ordering before placing a reservation." }, { status: 401 });
     }
     let session = await readStoreApiSession(SESSION_COOKIE_PREFIX);
@@ -137,6 +138,7 @@ export function createRoastReservationHandler(options: { staff?: boolean } = {})
 
       const checkout = await callStoreApi<Record<string, unknown>>("/checkout/reservation", {
         session,
+        headers: staff ? { "X-Siesels-Staff-Session": staff.token } : undefined,
         method: "POST",
         body: JSON.stringify({
           billing_address: {

@@ -8,16 +8,16 @@ vi.mock("@/config/reservationAvailability", async original => ({
   ...await original<typeof import("@/config/reservationAvailability")>(),
   publicHolidayOrderingClosed: true,
 }));
-vi.mock("@/lib/staffTurkeyAuth", () => ({ isStaffTurkeyAuthenticated: mocks.auth, getStaffTurkeyPassword: () => "test-configured" }));
+vi.mock("@/lib/staffAuth", () => ({ getStaffSession: mocks.auth }));
 vi.mock("@/services/turkeyReservations", () => ({ getTurkeyReservationProducts: mocks.products }));
 vi.mock("@/app/turkey-reservations/layout", () => ({ default: ({ children }: { children: React.ReactNode }) => <div>{children}</div> }));
 vi.mock("@/components/reservations/ReservationStoreDialog", () => ({ default: () => <p>Choose store</p> }));
 vi.mock("@/components/turkey-reservations/TurkeyReservationsClient", () => ({ default: ({ staff, products }: { staff?: boolean; products: unknown[] }) => <p>{staff ? "Staff form" : "Public form"}: {products.length}</p> }));
 
 beforeEach(() => { cleanup(); vi.clearAllMocks(); mocks.auth.mockResolvedValue(false); mocks.products.mockResolvedValue([{ id: 1 }]); });
-it("requires a password before loading staff inventory", async () => {
+it("requires WordPress sign-in before loading staff inventory", async () => {
   render(await StaffPage({ searchParams: Promise.resolve({}) }));
-  expect(screen.getByLabelText("Staff password")).toHaveAttribute("type", "password");
+  expect(screen.getByRole("button", { name: "Sign in with WordPress" })).toBeInTheDocument();
   expect(mocks.products).not.toHaveBeenCalled();
   expect(screen.queryByText("Choose store")).toBeNull();
 });

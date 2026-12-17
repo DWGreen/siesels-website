@@ -1,3 +1,5 @@
+import { StaffSession } from "@/components/reservations/StaffReservationContext";
+import { getStaffSession } from "@/lib/staffAuth";
 import type { Metadata, Viewport } from "next";
 import {
   CartProvider
@@ -73,11 +75,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const staff = await getStaffSession();
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${oswald.variable} ${openSans.variable} ${playfairDisplay.variable} ${barlowCondensed.variable} ${zillaSlab.variable}`}>
       <body className="mx-auto bg-brand-gray max-w-[1440px] font-body antialiased">
@@ -89,7 +92,7 @@ export default function RootLayout({
         </a>
         <CookiePreferences />
         <CartProvider>
-          {children}
+          {staff ? <StaffSession expiresAt={staff.expiresAt}>{children}</StaffSession> : children}
         </CartProvider>
         
       </body>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useOrderingHref } from "@/components/reservations/StaffReservationContext";
 import { useEffect } from "react";
 import { useAccessibleModal } from "@/hooks/useAccessibleModal";
 import Link from "next/link";
@@ -26,6 +27,9 @@ interface MobileMenuProps {
 }
 
 export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
+  const orderingHref = useOrderingHref();
+  const rightItems = orderingHref("/holiday-meats").startsWith("/staff")
+    ? [{ label: "Staff", href: "/staff" }, ...rightNavItems] : rightNavItems;
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 1024px)");
     const closeOnDesktop = () => { if (desktop.matches && isOpen) onClose(); };
@@ -36,7 +40,7 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
 
   const modalRef = useAccessibleModal<HTMLDivElement>(isOpen, onClose);
 
-  const allNavItems: NavItem[] = [...leftNavItems, ...rightNavItems];
+  const allNavItems: NavItem[] = [...leftNavItems, ...rightItems];
 
   return (
     <>
@@ -79,7 +83,7 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
             {allNavItems.map((item) => (
               <li key={item.label}>
                 <Link
-                  href={item.href}
+                  href={orderingHref(item.href)}
                   onClick={onClose}
                   className="block py-3 font-heading text-xl uppercase tracking-widest text-brand-white transition-colors hover:text-brand-wood"
                 >

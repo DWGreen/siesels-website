@@ -1,3 +1,6 @@
+"use client";
+
+import { useOrderingHref } from "@/components/reservations/StaffReservationContext";
 import Link from "next/link";
 import { CookiePreferencesButton } from "@/components/privacy/CookiePreferences";
 import { footerNavItems, socialLinks } from "@/lib/navigation";
@@ -9,6 +12,7 @@ const iconMap = {
 } as const;
 
 export default function Footer() {
+  const orderingHref = useOrderingHref();
   return (
     <footer className="text-brand-white">
       {/* Main footer content */}
@@ -44,7 +48,7 @@ export default function Footer() {
                 {footerNavItems.map((item) => (
                   <li key={item.href}>
                     <Link
-                      href={item.href}
+                      href={orderingHref(item.href)}
                       className="block py-2 font-heading text-[13px] font-bold uppercase tracking-[0.2em] text-brand-white transition-opacity hover:opacity-60 md:py-0"
                     >
                       {item.label}
