@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createHash } from "node:crypto";
 import { NextRequest } from "next/server";
-import { POST } from "@/app/staff/auth/route";
+import { GET as shortcut, POST } from "@/app/staff/auth/route";
 import { GET } from "@/app/staff/auth/callback/route";
 import { FLOW_COOKIE, STAFF_COOKIE, isSameOriginRequest, verifyStaffSession } from "./staffAuth";
 import { proxy } from "@/proxy";
@@ -84,4 +84,22 @@ it("clears local access and uses a one-time WordPress logout ticket", async () =
   expect(response.cookies.get(STAFF_COOKIE)?.maxAge).toBe(0);
   expect(response.headers.get("location")).toContain(wordpress + "/wp-admin/admin-post.php?action=siesels_staff_logout");
   expect(response.headers.get("location")).not.toContain(session);
+});
+
+it.each(["ham", "roast", "turkey", "turkey-breast"])("returns WooCommerce staff to the %s form and selected pickup store", async type => {
+  const url = origin + "/staff/auth?type=" + type + "&store=iowa-meat-farms";
+  const expected = origin + "/staff/" + type + "-reservations?store=iowa-meat-farms";
+  const start = shortcut(new NextRequest(url, { headers: { referer: wordpress + "/" } }));
+  const flow = start.cookies.get(FLOW_COOKIE)!;
+  fetchMock.mockResolvedValueOnce(Response.json({ token: session, expires }));
+  const result = await callback(FLOW_COOKIE + "=" + flow.value, flow.value.split(".")[0]);
+  expect(result.headers.get("location")).toBe(expected);
+  const fallback = shortcut(new NextRequest(url));
+  expect(fallback.headers.get("location")).toBe(expected);
+  expect(fallback.cookies.has(STAFF_COOKIE)).toBe(false);
+});
+
+it("discards unrecognized reservation and location values", () => {
+  const response = shortcut(new NextRequest(origin + "/staff/auth?type=other&store=unknown"));
+  expect(response.headers.get("location")).toBe(origin + "/staff");
 });

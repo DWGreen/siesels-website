@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { cookieOptions, FLOW_COOKIE, isSameOriginRequest, secretPattern, siteOrigin, STAFF_COOKIE, staffRequest, wordpressOrigin } from "@/lib/staffAuth";
-import { getReservationStoreLocation, staffReservationPages } from "@/data/storeLocations";
+import { getReservationStoreLocation, reservationPagePaths, staffReservationPages } from "@/data/storeLocations";
 
 export async function POST(request: NextRequest) {
   if (!isSameOriginRequest(request)) return new NextResponse("Forbidden", { status: 403 });
@@ -27,14 +27,21 @@ export function GET(request: NextRequest) {
   const origin = siteOrigin(request);
   if (!origin) return new NextResponse("Forbidden", { status: 403 });
   if (request.headers.get("referer") !== wordpressOrigin() + "/") {
-    return NextResponse.redirect(origin + "/staff", 303);
+    const { type, store } = selection(request.nextUrl.searchParams);
+    const path = type ? reservationPagePaths[type] : "";
+    return NextResponse.redirect(`${origin}/staff${path}${store ? `?store=${store.id}` : ""}`, 303);
   }
-  return beginLogin(origin, new FormData());
+  return beginLogin(origin, request.nextUrl.searchParams);
 }
 
-function beginLogin(origin: string, form: FormData) {
+function selection(form: FormData | URLSearchParams) {
   const type = staffReservationPages.find(value => value === form.get("type"));
   const store = getReservationStoreLocation(String(form.get("store") ?? ""));
+  return { type, store };
+}
+
+function beginLogin(origin: string, form: FormData | URLSearchParams) {
+  const { type, store } = selection(form);
   const state = randomBytes(32).toString("hex");
   const verifier = randomBytes(32).toString("hex");
   const challenge = createHash("sha256").update(verifier).digest("base64url");
