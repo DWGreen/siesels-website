@@ -3,7 +3,6 @@ import TurkeyPage from "@/app/turkey-reservations/page";
 import BreastPage from "@/app/turkey-breast-reservations/page";
 import RoastPage from "@/app/roast-reservations/page";
 import HamPage from "@/app/ham-reservations/page";
-import ReservationStoreDialog from "./ReservationStoreDialog";
 const loaders = vi.hoisted(() => ({ turkey: vi.fn(), roast: vi.fn(), ham: vi.fn() }));
 vi.mock("@/services/turkeyReservations", () => ({ getTurkeyReservationProducts: loaders.turkey }));
 vi.mock("@/services/roastReservations", () => ({ getRoastReservationProducts: loaders.roast }));
@@ -17,9 +16,8 @@ it.each([
 ] as const)("gates %s inventory behind a valid store selection", async (type, page, load) => {
   for (const store of [undefined, "invalid-store"]) {
     const result = await page({ searchParams: Promise.resolve({ store }) });
-    expect(result.props.children[0].props.products).toEqual([]);
-    expect(result.props.children[0].props.awaitingStore).toBe(true);
-    expect(result.props.children[1].type).toBe(ReservationStoreDialog);
+    expect(result.props.products).toEqual([]);
+    expect(result.props.awaitingStore).toBe(true);
     expect(load).not.toHaveBeenCalled();
   }
   load.mockResolvedValue([]);

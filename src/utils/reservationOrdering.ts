@@ -30,6 +30,9 @@ export function getReservationOrderingStatus(
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
   }).formatToParts(now);
   const part = (name: string) => parts.find(entry => entry.type === name)?.value;
   const today = `${part("year")}-${part("month")}-${part("day")}`;
@@ -40,18 +43,28 @@ export function getReservationOrderingStatus(
     timeZone: "UTC",
   }).format(new Date(`${date}T00:00:00Z`));
 
-  if (!validWindow(window)) {
+  const time = `${part("hour")}:${part("minute")}`;
+  const { startTime, endTime } = window;
+  const validTime = (value?: string | null) => value == null || /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+  const formatTime = (value?: string | null) => {
+    if (!value) return "";
+    const hour = Number(value.slice(0, 2));
+    return ` at ${hour % 12 || 12}:${value.slice(3)} ${hour < 12 ? "AM" : "PM"} PT`;
+  };
+  if (!validWindow(window) || !validTime(startTime) || !validTime(endTime) ||
+      (startTime && !window.startDate) || (endTime && !window.endDate) ||
+      (window.startDate === window.endDate && (startTime ?? "00:00") >= (endTime ?? "24:00"))) {
     return { isOpen: false, message: "Online ordering is temporarily unavailable." };
   }
-  if (window.startDate && today < window.startDate) {
-    return { isOpen: false, message: `Online Ordering Opens ${formatDate(window.startDate)}` };
+  if (window.startDate && (today < window.startDate || (today === window.startDate && time < (startTime ?? "00:00")))) {
+    return { isOpen: false, message: `Online Ordering Opens ${formatDate(window.startDate)}${formatTime(startTime)}` };
   }
-  if (window.endDate && today > window.endDate) {
+  if (window.endDate && (today > window.endDate || (today === window.endDate && time >= (endTime ?? "24:00")))) {
     return { isOpen: false, message: `${label} Online Ordering Is Closed` };
   }
   return {
     isOpen: true,
-    message: window.endDate ? `${label} Ordering Closes ${formatDate(window.endDate)}` : null,
+    message: window.endDate ? `${label} Ordering Closes ${formatDate(window.endDate)}${formatTime(endTime)}` : null,
   };
 }
 

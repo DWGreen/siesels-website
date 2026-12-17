@@ -1,7 +1,6 @@
+import { getScheduledOrderingStatus } from "@/utils/reservationOrdering";
 import { loadReservationSchedule } from "@/lib/reservationSchedule";
-import HolidayOrderingClosed from "@/components/reservations/HolidayOrderingClosed";
 import { localHolidayOrderingEnabled, publicHolidayOrderingClosed } from "@/config/reservationAvailability";
-import ReservationStoreDialog from "@/components/reservations/ReservationStoreDialog";
 import { getReservationStoreLocation } from "@/data/storeLocations";
 import { localHamProducts } from "@/data/localHolidayReservationProducts";
 import type { Metadata } from "next";
@@ -17,17 +16,13 @@ export const metadata: Metadata = {
 
 export default async function HamReservationsPage({ searchParams }: { searchParams: Promise<{ store?: string }> }) {
   const schedule = await loadReservationSchedule("ham");
-  if (!schedule && publicHolidayOrderingClosed) return <div className="bg-white px-5 py-10"><HolidayOrderingClosed /></div>;
+  const status = schedule ? getScheduledOrderingStatus("ham", schedule) : undefined;
+  if (status ? !status.isOpen : publicHolidayOrderingClosed) {
+    return <HamReservationsClient schedule={schedule} products={[]} awaitingStore />;
+  }
   const params = await searchParams;
   const store = getReservationStoreLocation(params.store);
-  if (!store) {
-    return (
-      <>
-        <HamReservationsClient schedule={schedule} products={[]} awaitingStore />
-        <ReservationStoreDialog />
-      </>
-    );
-  }
+  if (!store) return <HamReservationsClient schedule={schedule} products={[]} awaitingStore />;
   let products: HamReservationProduct[] = [];
   try {
     products = await getHamReservationProducts(store?.id);

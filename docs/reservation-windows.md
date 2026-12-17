@@ -1,6 +1,17 @@
 # Holiday Reservation Availability and Dates
 
-Edit `src/data/storeLocations.ts` to configure each reservation type:
+Use **WooCommerce → Reservation Schedule** for each reservation type. Ordering times
+are optional and use Pacific time. They apply only to the opening and closing
+dates. For example, set Through to December 18 and Closes at to 4 PM to accept
+orders until 3:59:59 PM that day. Leave the time blank to include the full date.
+Each time requires a date. Pickup and report date ranges remain date-only.
+
+The WordPress schedule controls public and staff submissions and when report
+emails can be sent. Closed public pages show both stores’ phone links.
+The schedule endpoint returns optional `ordering.startTime` and `ordering.endTime`
+in 24-hour `HH:mm` format. Deploy the website before saving timed schedules.
+
+When the WordPress endpoint is absent, the fallback in `src/data/storeLocations.ts` configures
 `turkey`, `turkey-breast`, `roast`, and `ham`.
 
 - `publicReservationPages`: pages visible to customers. Turducken is a call-to-order page.

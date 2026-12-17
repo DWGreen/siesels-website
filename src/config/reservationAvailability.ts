@@ -5,7 +5,7 @@ export const localHolidayOrderingEnabled = process.env.NODE_ENV === "development
   process.env.NEXT_PUBLIC_LOCAL_HOLIDAY_ORDERING === "true";
 
 export const publicHolidayOrderingClosed = !publicHolidayOrderingEnabled && !localHolidayOrderingEnabled;
-export const holidayOrderingClosedMessage = "Online orders for holiday meats are now closed. Some in-store stock remains. Please call for availability.";
+export const holidayOrderingClosedMessage = "Online orders for holiday meats are now closed. Please call your preferred store to check availability.";
 // Retained for compatibility with existing turkey-only imports.
 export const publicTurkeyReservationsSoldOut = publicHolidayOrderingClosed;
 export const turkeySoldOutMessage = holidayOrderingClosedMessage;

@@ -18,6 +18,8 @@ export function getReservationStoreLocation(id: string | undefined) {
 
 export type ReservationType = "turkey" | "turkey-breast" | "roast" | "ham";
 export type ReservationOrderingWindow = {
+  startTime?: string | null;
+  endTime?: string | null;
   startDate: string | null;
   endDate: string | null;
 };

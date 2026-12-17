@@ -16,6 +16,8 @@ import Image from "next/image";
 import type { TurkeyReservationProduct } from "@/services/turkeyReservations";
 import ReservationArticle from "@/components/reservations/ReservationArticle";
 import PickupStoreSelector from "@/components/reservations/PickupStoreSelector";
+import ReservationStoreDialog from "@/components/reservations/ReservationStoreDialog";
+import HolidayOrderingClosed from "@/components/reservations/HolidayOrderingClosed";
 import { useReservationOrdering } from "@/hooks/useReservationOrdering";
 import { getReservationOrderingStatus, getReservationPickupDateBounds, getScheduledOrderingStatus, type ReservationSchedule } from "@/utils/reservationOrdering";
 
@@ -51,7 +53,7 @@ export default function TurkeyBreastReservationsClient({ products: parentProduct
   const [notes, setNotes] = useState("");
   const [quantities, setQuantities] = useState<Record<number, number>>({});
   const [isPickerOpen, setIsPickerOpen] = useState(false);
-  const modalRef = useAccessibleModal<HTMLElement>(isPickerOpen, () => setIsPickerOpen(false));
+  const modalRef = useAccessibleModal<HTMLElement>(ordering.isOpen && isPickerOpen, () => setIsPickerOpen(false));
   const [pickerProductId, setPickerProductId] = useState<number | "">("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -156,21 +158,24 @@ export default function TurkeyBreastReservationsClient({ products: parentProduct
     }
   }
 
+  const closed = !staff && !ordering.isOpen && !isSubmitting;
+
   return (
     <div className="relative min-h-svh flex-1 overflow-hidden bg-white px-5 py-10 text-neutral-950 sm:px-8 lg:py-14">
-      {initialStoreLocationId && products.length === 0 && <div className="mx-auto mb-4 max-w-6xl"><PickupStoreSelector locked value={storeLocationId} onChange={setStoreLocationId} disabled={isSubmitting} /></div>}
+      {!staff && awaitingStore && ordering.isOpen && <ReservationStoreDialog />}
+      {!closed && initialStoreLocationId && products.length === 0 && <div className="mx-auto mb-4 max-w-6xl"><PickupStoreSelector locked value={storeLocationId} onChange={setStoreLocationId} disabled={isSubmitting} /></div>}
       <div className="relative mx-auto max-w-6xl">
         <header className="mb-7 border-b-2 border-[#2d2d2d] pb-6">
           <div className="grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_minmax(250px,0.72fr)]">
             <div>
               <p className="font-heading text-xs font-bold uppercase tracking-[0.24em] text-[#9d321e]">Holiday Orders</p>
               <h2 className="mt-2 font-heading text-[35px] font-bold uppercase leading-tight sm:text-[41px]">{label} Reservations</h2>
-              <p className="mt-3 max-w-2xl font-serif text-sm leading-6 text-neutral-700">Build your reservation by adding the {label} type you need, then choose a pickup date. Payment is handled at pickup.</p>
-              {ordering.message && <p role="status" className="mt-4 font-heading text-base font-bold text-[#9d321e]">{ordering.message}</p>}
+              <p className="mt-3 max-w-2xl font-serif text-sm leading-6 text-neutral-700">{closed ? "Call your preferred store to check availability." : <>Build your reservation by adding the {label} type you need, then choose a pickup date. Payment is handled at pickup.</>}</p>
+              {!closed && ordering.message && <p role="status" className="mt-4 font-heading text-base font-bold text-[#9d321e]">{ordering.message}</p>}
             </div>
             <Image src="/images/hand-drawn/turkey-color.optimized-91fd77d815.webp" alt="Hand-drawn butcher illustration" width={520} height={300} className="mx-auto w-full max-w-sm object-contain md:justify-self-end" priority />
           </div>
-          <ol className="mt-6 grid gap-4 border-t border-[#b8aa97] pt-5 sm:grid-cols-3">
+          {!closed && <ol className="mt-6 grid gap-4 border-t border-[#b8aa97] pt-5 sm:grid-cols-3">
             {[
               ["01", `Choose your ${label}`, "Select type, weight and quantity"],
               ["02", "Select your pickup date", "Let us know when to prepare it"],
@@ -181,25 +186,32 @@ export default function TurkeyBreastReservationsClient({ products: parentProduct
                 <span><strong className="block font-heading text-xs font-bold uppercase tracking-[0.12em]">{title}</strong><span className="mt-1 block font-serif text-xs text-neutral-600">{caption}</span></span>
               </li>
             ))}
-          </ol>
+          </ol>}
         </header>
 
-        {products.length === 0 && !awaitingStore ? (
+        <div className="mb-7 grid gap-7">
+          <ReservationPricingPanel
+            title="Diestel Turkey Breast"
+            prices={[
+              { label: "Bone-In", price: "$10.99" },
+              { label: "Boneless", price: "$12.99" },
+            ]}
+            image="/images/pricing-images/breast.webp"
+            imageAlt="Diestel turkey breast"
+          />
+        </div>
+        {closed ? (
+          <>
+            <HolidayOrderingClosed message={ordering.message ?? undefined} />
+            <ReservationArticle type="turkey-breast" />
+          </>
+        ) : products.length === 0 && !awaitingStore ? (
           <div className="border border-[#b8aa97] bg-[#faf8f3] p-6 font-serif text-sm">
            {label} reservation sizes are not currently available. Please check back soon.
           </div>
         ) : (
           <form {...validationProps} onSubmit={handleSubmit} className="grid items-start gap-7 lg:grid-cols-[minmax(0,1.65fr)_minmax(290px,0.85fr)]">
             <CollectionNotice />
-            <ReservationPricingPanel
-              title="Diestel Turkey Breast"
-              prices={[
-                { label: "Bone-In", price: "$10.99" },
-                { label: "Boneless", price: "$12.99" },
-              ]}
-              image="/images/pricing-images/breast.webp"
-              imageAlt="Diestel turkey breast"
-            />
             <div className="min-w-0">
             <section className="border border-[#b8aa97] bg-[#faf8f3] p-4 sm:p-6">
               <div className="mb-4 flex flex-wrap items-end justify-between gap-4 border-b border-[#b8aa97] pb-3">

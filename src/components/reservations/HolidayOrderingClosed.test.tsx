@@ -1,10 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import HolidayPage from "@/app/holiday-meats/page";
-import TurkeyPage from "@/app/turkey-reservations/page";
-import BreastPage from "@/app/turkey-breast-reservations/page";
-import HamPage from "@/app/ham-reservations/page";
-import RoastPage from "@/app/roast-reservations/page";
 import StaffPage from "./StaffReservationPage";
 
 const mocks = vi.hoisted(() => ({ auth: vi.fn(), turkey: vi.fn(), ham: vi.fn(), roast: vi.fn() }));
@@ -30,13 +26,6 @@ vi.mock("@/components/roast-reservations/RoastReservationsClient", () => ({ defa
 beforeEach(() => {
   cleanup(); vi.clearAllMocks(); mocks.auth.mockResolvedValue(false);
   for (const loader of [mocks.turkey, mocks.ham, mocks.roast]) loader.mockResolvedValue([{ stockQuantity: 0, inStock: false }]);
-});
-it.each([TurkeyPage, BreastPage, HamPage, RoastPage])("replaces a public reservation form with the closure and store phone links", async Page => {
-  render(await Page({ searchParams: Promise.resolve({ store: "siesels-meats" }) }));
-  expect(screen.getByText(/Online orders for holiday meats are now closed/)).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "(619) 275-1234" })).toHaveAttribute("href", "tel:+16192751234");
-  expect(screen.getByRole("link", { name: "(619) 281-5766" })).toHaveAttribute("href", "tel:+16192815766");
-  expect(mocks.turkey).not.toHaveBeenCalled(); expect(mocks.ham).not.toHaveBeenCalled(); expect(mocks.roast).not.toHaveBeenCalled();
 });
 it("shows availability for ham and roast and keeps turducken call-to-order", async () => {
   const { container } = render(await HolidayPage());

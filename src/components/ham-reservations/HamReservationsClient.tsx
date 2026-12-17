@@ -18,6 +18,8 @@ import { reservationStoreLocations } from "@/data/storeLocations";
 import ReservationArticle from "@/components/reservations/ReservationArticle";
 import ReservationChoiceTiles from "@/components/reservations/ReservationChoiceTiles";
 import PickupStoreSelector from "@/components/reservations/PickupStoreSelector";
+import ReservationStoreDialog from "@/components/reservations/ReservationStoreDialog";
+import HolidayOrderingClosed from "@/components/reservations/HolidayOrderingClosed";
 import { useReservationOrdering } from "@/hooks/useReservationOrdering";
 import { getReservationOrderingStatus, getReservationPickupDateBounds, isReservationPickupDateAllowed, getScheduledOrderingStatus, type ReservationSchedule } from "@/utils/reservationOrdering";
 
@@ -67,7 +69,7 @@ export default function HamReservationsClient({ products, initialStoreLocationId
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const submittingRef = useRef(false);
-  const dialogRef = useAccessibleModal<HTMLElement>(pickerOpen, () => setPickerOpen(false));
+  const dialogRef = useAccessibleModal<HTMLElement>(ordering.isOpen && pickerOpen, () => setPickerOpen(false));
 
   function maximumQuantity(product: HamReservationProduct, variation: HamReservationVariation, lines = items) {
     if (!variation.inStock) return 0;
@@ -228,21 +230,24 @@ export default function HamReservationsClient({ products, initialStoreLocationId
     }
   }
 
+  const closed = !staff && !ordering.isOpen && !isSubmitting;
+
   return (
     <div className="relative min-h-svh flex-1 overflow-hidden bg-white px-5 py-10 text-neutral-950 sm:px-8 lg:py-14">
-      {initialStoreLocationId && products.length === 0 && <div className="mx-auto mb-4 max-w-6xl"><PickupStoreSelector locked value={storeLocationId} onChange={setStoreLocationId} disabled={isSubmitting} /></div>}
+      {!staff && awaitingStore && ordering.isOpen && <ReservationStoreDialog />}
+      {!closed && initialStoreLocationId && products.length === 0 && <div className="mx-auto mb-4 max-w-6xl"><PickupStoreSelector locked value={storeLocationId} onChange={setStoreLocationId} disabled={isSubmitting} /></div>}
       <div className="relative mx-auto max-w-6xl">
         <header className="mb-7 border-b-2 border-[#2d2d2d] pb-6">
           <div className="grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_minmax(250px,0.72fr)]">
             <div>
               <p className="font-heading text-xs font-bold uppercase tracking-[0.24em] text-[#9d321e]">Holiday Orders</p>
               <h2 className="mt-2 font-heading text-[35px] font-bold uppercase leading-tight sm:text-[41px]">Holiday Ham Reservations</h2>
-              <p className="mt-3 max-w-2xl font-serif text-sm leading-6 text-neutral-700">Reserve your holiday ham for pickup at Siesel&apos;s Meats or Iowa Meat Farms.</p>
-              {ordering.message && <p role="status" className="mt-4 font-heading text-base font-bold text-[#9d321e]">{ordering.message}</p>}
+              <p className="mt-3 max-w-2xl font-serif text-sm leading-6 text-neutral-700">{closed ? "Call your preferred store to check availability." : <>Reserve your holiday ham for pickup at Siesel&apos;s Meats or Iowa Meat Farms.</>}</p>
+              {!closed && ordering.message && <p role="status" className="mt-4 font-heading text-base font-bold text-[#9d321e]">{ordering.message}</p>}
             </div>
             <Image src="/images/hand-drawn/pig.optimized-49c6f5a194.webp" alt="Hand-drawn holiday ham illustration" width={520} height={300} className="mx-auto w-full max-w-sm object-contain md:justify-self-end" priority />
           </div>
-          <ol className="mt-6 grid gap-4 border-t border-[#b8aa97] pt-5 sm:grid-cols-3">
+          {!closed && <ol className="mt-6 grid gap-4 border-t border-[#b8aa97] pt-5 sm:grid-cols-3">
             {[
               ["01", "Choose your ham", "Select size, options and quantity"],
               ["02", "Select your pickup date", "Let us know when to prepare it"],
@@ -253,11 +258,10 @@ export default function HamReservationsClient({ products, initialStoreLocationId
                 <span><strong className="block font-heading text-xs font-bold uppercase tracking-[0.12em]">{title}</strong><span className="mt-1 block font-serif text-xs text-neutral-600">{caption}</span></span>
               </li>
             ))}
-          </ol>
+          </ol>}
         </header>
 
-        <form {...validationProps} onSubmit={submit} className="grid items-start gap-7 lg:grid-cols-[minmax(0,1.65fr)_minmax(290px,0.85fr)]">
-          <CollectionNotice />
+        <div className="mb-7 grid gap-7">
           <div className="col-span-full grid gap-2">
             <ReservationPricingPanel
               title="Siesel's Signature Smoked Ham"
@@ -273,6 +277,15 @@ export default function HamReservationsClient({ products, initialStoreLocationId
               imageSide="right"
             />
           </div>
+        </div>
+        {closed ? (
+          <>
+            <HolidayOrderingClosed message={ordering.message ?? undefined} />
+            <ReservationArticle type="ham" />
+          </>
+        ) : (
+        <form {...validationProps} onSubmit={submit} className="grid items-start gap-7 lg:grid-cols-[minmax(0,1.65fr)_minmax(290px,0.85fr)]">
+          <CollectionNotice />
           <div className="min-w-0">
             <section className="min-w-0 border border-[#b8aa97] bg-[#faf8f3] p-4 sm:p-6" aria-labelledby="ham-selections-title">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-4 border-b border-[#b8aa97] pb-3">
@@ -349,8 +362,9 @@ export default function HamReservationsClient({ products, initialStoreLocationId
             <p className="mt-4 font-serif text-xs leading-5 text-neutral-600">No payment is collected online. Your reservation will be sent directly to our meat department for preparation.</p>
           </aside>
         </form>
+        )}
 
-        {pickerOpen && (
+        {!closed && pickerOpen && (
           <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/60 pb-[env(safe-area-inset-bottom)] sm:items-center sm:p-6" onMouseDown={event => { if (event.target === event.currentTarget) setPickerOpen(false); }}>
             <section ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="ham-picker-title" aria-describedby="ham-picker-help" className="max-h-[calc(100dvh_-_env(safe-area-inset-bottom))] w-full overflow-y-auto overscroll-contain border-2 border-neutral-950 bg-[#faf8f3] p-4 sm:max-h-[calc(100dvh_-_3rem)] sm:max-w-3xl sm:p-6">
               <div className="flex items-center justify-between gap-4">

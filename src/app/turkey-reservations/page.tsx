@@ -1,7 +1,6 @@
+import { getScheduledOrderingStatus } from "@/utils/reservationOrdering";
 import { loadReservationSchedule } from "@/lib/reservationSchedule";
-import HolidayOrderingClosed from "@/components/reservations/HolidayOrderingClosed";
 import { publicHolidayOrderingClosed } from "@/config/reservationAvailability";
-import ReservationStoreDialog from "@/components/reservations/ReservationStoreDialog";
 import { getReservationStoreLocation } from "@/data/storeLocations";
 import type { Metadata } from "next";
 import TurkeyReservationsClient from "@/components/turkey-reservations/TurkeyReservationsClient";
@@ -16,17 +15,13 @@ export const metadata: Metadata = {
 
 export default async function TurkeyReservationsPage({ searchParams }: { searchParams: Promise<{ store?: string }> }) {
   const schedule = await loadReservationSchedule("turkey");
-  if (!schedule && publicHolidayOrderingClosed) return <div className="bg-white px-5 py-10"><HolidayOrderingClosed /></div>;
+  const status = schedule ? getScheduledOrderingStatus("turkey", schedule) : undefined;
+  if (status ? !status.isOpen : publicHolidayOrderingClosed) {
+    return <TurkeyReservationsClient schedule={schedule} products={[]} awaitingStore />;
+  }
   const params = await searchParams;
   const store = getReservationStoreLocation(params.store);
-  if (!store) {
-    return (
-      <>
-        <TurkeyReservationsClient schedule={schedule} products={[]} awaitingStore />
-        <ReservationStoreDialog />
-      </>
-    );
-  }
+  if (!store) return <TurkeyReservationsClient schedule={schedule} products={[]} awaitingStore />;
   const products = await getTurkeyReservationProducts("turkey", store?.id);
 
   return <TurkeyReservationsClient schedule={schedule} key={store?.id ?? "legacy"} products={products} initialStoreLocationId={store?.id} />;

@@ -91,3 +91,17 @@ describe("reservation ordering windows", () => {
     }
   });
 });
+
+it("uses Pacific opening and closing minutes on the boundary dates only", () => {
+  const timed = { startDate: "2026-12-17", startTime: "09:00", endDate: "2026-12-18", endTime: "16:00" };
+  const status = (utc: string) => getReservationOrderingStatus("ham", new Date(utc), timed);
+  expect(status("2026-12-17T16:59:59Z").isOpen).toBe(false);
+  expect(status("2026-12-17T17:00:00Z").message).toContain("Dec 18 at 4:00 PM PT");
+  expect(status("2026-12-18T08:00:00Z").isOpen).toBe(true);
+  expect(status("2026-12-18T23:59:59Z").isOpen).toBe(true);
+  expect(status("2026-12-19T00:00:00Z").isOpen).toBe(false);
+  for (const endTime of ["09:00", "08:00", "24:00", "16:60"]) {
+    expect(getReservationOrderingStatus("ham", new Date("2026-12-17T18:00Z"),
+      { ...timed, endDate: timed.startDate, endTime }).message).toContain("temporarily unavailable");
+  }
+});
