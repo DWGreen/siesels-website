@@ -1,3 +1,4 @@
+import StaffHub from "@/app/staff/page";
 import { beforeEach, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import HolidayPage from "@/app/holiday-meats/page";
@@ -45,4 +46,11 @@ it.each(["turkey", "turkey-breast", "ham", "roast"] as const)("preserves recorde
   render(await StaffPage({ type, searchParams: Promise.resolve({ store: "siesels-meats" }) }));
   expect(screen.getByText("Recorded stock: 0")).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Sign out" })).toBeInTheDocument();
+});
+
+it("offers all four reservation types on the staff dashboard during public closure", async () => {
+  mocks.auth.mockResolvedValue({ name: "Test staff" });
+  render(await StaffHub({ searchParams: Promise.resolve({}) }));
+  expect(screen.getAllByRole("link", { name: /Take reservation/ })).toHaveLength(4);
+  expect(screen.queryByText(/Ordering closed/i)).toBeNull();
 });

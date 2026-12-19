@@ -10,8 +10,6 @@ import type { StaffPageParams } from "@/components/reservations/StaffReservation
 import { holidayMeats } from "@/data/holidayMeats";
 import { getReservationStoreLocation, staffReservationPages } from "@/data/storeLocations";
 import { getStaffSession } from "@/lib/staffAuth";
-import { loadReservationSchedules } from "@/lib/reservationSchedule";
-import { getScheduledOrderingStatus } from "@/utils/reservationOrdering";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Staff Holiday Ordering", robots: { index: false, follow: false } };
@@ -22,15 +20,12 @@ export default async function StaffPage({ searchParams }: StaffPageParams) {
   const session = await getStaffSession();
   if (!session) return <StaffLogin storeId={store?.id} error={params.error} />;
 
-  const schedules = await loadReservationSchedules();
   const meats = holidayMeats.flatMap(meat => {
     if (meat.type === "turducken" || !staffReservationPages.includes(meat.type)) return [];
-    const schedule = schedules?.[meat.type];
-    const open = !schedules || (schedule && getScheduledOrderingStatus(meat.type, schedule).isOpen);
     return [{
       ...meat,
       href: `/staff${meat.href}${store ? `?store=${encodeURIComponent(store.id)}` : ""}`,
-      actionLabel: open ? "Take reservation" : "Ordering closed",
+      actionLabel: "Take reservation",
     }];
   });
 

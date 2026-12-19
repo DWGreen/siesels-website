@@ -52,9 +52,9 @@ return async function POST(request: Request) {
   let session = await readStoreApiSession(SESSION_COOKIE_PREFIX);
 
   try {
-    const schedule = await loadReservationSchedule(type);
-    const ordering = schedule ? getScheduledOrderingStatus(type, schedule) : getReservationOrderingStatus(type);
-    if ((schedule || !options.staff) && !ordering.isOpen) {
+    const schedule = staff ? undefined : await loadReservationSchedule(type);
+    const ordering = staff ? null : schedule ? getScheduledOrderingStatus(type, schedule) : getReservationOrderingStatus(type);
+    if (ordering && !ordering.isOpen) {
       return reservationResponse({ message: ordering.message }, 403, session);
     }
     const body = (await request.json()) as ReservationRequest;
@@ -73,7 +73,7 @@ return async function POST(request: Request) {
       }))
       .filter(item => item.quantity > 0);
 
-    if (!isReservationPickupDateAllowed(type, pickupDate, undefined, schedule?.pickup ?? (options.staff ? staffReservationPickupWindow : undefined))) {
+    if (!isReservationPickupDateAllowed(type, pickupDate, undefined, staff ? staffReservationPickupWindow : schedule?.pickup)) {
       return reservationResponse({ message: "Choose a pickup date within the current reservation window." }, 400, session);
     }
 

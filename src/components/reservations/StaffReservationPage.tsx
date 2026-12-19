@@ -1,4 +1,3 @@
-import { loadReservationSchedule } from "@/lib/reservationSchedule";
 import { notFound } from "next/navigation";
 import { StaffReservationProvider } from "./StaffReservationContext";
 import TurkeyLayout from "@/app/turkey-reservations/layout";
@@ -29,7 +28,7 @@ export default async function StaffReservationPage({ type, searchParams }: Staff
   if (!session) {
     return <StaffLogin type={type} storeId={store?.id} error={params.error} />;
   }
-  const props = { staff: true, schedule: await loadReservationSchedule(type), awaitingStore: !store, initialStoreLocationId: store?.id };
+  const props = { staff: true, awaitingStore: !store, initialStoreLocationId: store?.id };
   let form;
   if (type === "ham") form = <HamClient {...props} products={(store ? await getHamReservationProducts(store.id) : [])} />;
   else if (type === "roast") form = <RoastClient {...props} products={(store ? await getRoastReservationProducts(store.id) : [])} />;

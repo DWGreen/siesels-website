@@ -1,5 +1,6 @@
 "use client";
 
+import { staffReservationPickupWindow } from "@/data/storeLocations";
 import { roastBoneCount, sortRoastsByBoneCount } from "@/utils/roastOptions";
 import ReservationPricingPanel from "@/components/reservations/ReservationPricingPanel";
 import CollectionNotice from "@/components/privacy/CollectionNotice";
@@ -35,8 +36,8 @@ export default function RoastReservationsClient({ products, initialStoreLocation
   const validationProps = useAccessibleValidation();
   const router = useRouter();
   const publicOrdering = useReservationOrdering("roast", schedule);
-  const ordering = staff && !schedule ? { isOpen: true, message: "Staff holiday reservations" } : publicOrdering;
-  const pickupDateBounds = getReservationPickupDateBounds("roast", undefined, schedule?.pickup);
+  const ordering = staff ? { isOpen: true, message: "Staff holiday reservations" } : publicOrdering;
+  const pickupDateBounds = getReservationPickupDateBounds("roast", undefined, staff ? staffReservationPickupWindow : schedule?.pickup);
   const [pickupDate, setPickupDate] = useState("");
   const [storeLocationId, setStoreLocationId] = useState(initialStoreLocationId ?? "");
   const [firstName, setFirstName] = useState("");
@@ -124,8 +125,8 @@ export default function RoastReservationsClient({ products, initialStoreLocation
       setError("Enter your first and last name.");
       return;
     }
-    const currentOrdering = schedule ? getScheduledOrderingStatus("roast", schedule) : getReservationOrderingStatus("roast");
-    if ((schedule || !staff) && !currentOrdering.isOpen) {
+    const currentOrdering = staff ? ordering : schedule ? getScheduledOrderingStatus("roast", schedule) : getReservationOrderingStatus("roast");
+    if (!currentOrdering.isOpen) {
       setError(currentOrdering.message);
       return;
     }

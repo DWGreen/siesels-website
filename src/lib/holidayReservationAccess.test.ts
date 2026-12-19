@@ -46,11 +46,7 @@ it.each(types)("allows authenticated %s staff checkout during public closure", a
   expect(mocks.call).toHaveBeenCalledWith("/checkout/reservation", expect.objectContaining({
     headers: { "X-Siesels-Staff-Session": "verified-staff-token" },
   }));
-  if (type === "roast") {
-    expect(mocks.pickup).toHaveBeenCalledWith(type, "2026-11-23");
-  } else {
-    expect(mocks.pickup).toHaveBeenCalledWith(type, "2026-11-23", undefined, staffReservationPickupWindow);
-  }
+  expect(mocks.pickup).toHaveBeenCalledWith(type, "2026-11-23", undefined, staffReservationPickupWindow);
   expect(mocks.call.mock.calls.length).toBeGreaterThan(0);
   if (type === "ham") expect(mocks.validateHam.mock.calls[0][0][0].variations[0]).toMatchObject({ inStock: false, stockQuantity: 20 });
   if (type === "turkey" || type === "turkey-breast") expect(mocks.validateTurkey.mock.calls[0]).toHaveLength(3);
@@ -69,7 +65,7 @@ it.each(types)("retains normal %s stock validation for staff", async type => {
   expect(mocks.call).not.toHaveBeenCalled();
 });
 
-it.each(types)("blocks public and staff %s checkout when the saved schedule is disabled", async type => {
+it.each(types)("blocks only public %s checkout when the saved schedule is disabled", async type => {
   mocks.auth.mockResolvedValue({ token: "verified-staff-token" });
   mocks.schedule.mockResolvedValue({
     enabled: false,
@@ -77,8 +73,10 @@ it.each(types)("blocks public and staff %s checkout when the saved schedule is d
     pickup: { startDate: null, endDate: null },
   });
   expect((await factory(type, false)(request())).status).toBe(403);
-  expect((await factory(type, true)(request())).status).toBe(403);
   expect(mocks.call).not.toHaveBeenCalled();
+  expect((await factory(type, true)(request())).status).toBe(200);
+  expect(mocks.schedule).toHaveBeenCalledTimes(1);
+  expect(mocks.pickup).toHaveBeenCalledWith(type, "2026-11-23", undefined, staffReservationPickupWindow);
 });
 
 it.each(types)("uses the configured %s pickup bounds in checkout", async type => {
@@ -89,5 +87,17 @@ it.each(types)("uses the configured %s pickup bounds in checkout", async type =>
     expect((await factory(type, staff)(request())).status).toBe(200);
   }
   expect(mocks.pickup).toHaveBeenCalledTimes(2);
-  expect(mocks.pickup).toHaveBeenCalledWith(type, "2026-11-23", undefined, pickup);
+  expect(mocks.pickup).toHaveBeenNthCalledWith(1, type, "2026-11-23", undefined, pickup);
+  expect(mocks.pickup).toHaveBeenNthCalledWith(2, type, "2026-11-23", undefined, staffReservationPickupWindow);
+});
+
+it.each(types)("ignores expired public ordering and pickup windows only for authenticated %s staff", async type => {
+  mocks.auth.mockResolvedValue({ token: "verified-staff-token" });
+  const expired = { startDate: "2020-01-01", endDate: "2020-01-02" };
+  mocks.schedule.mockResolvedValue({ enabled: true, ordering: expired, pickup: expired });
+  expect((await factory(type, false)(request())).status).toBe(403);
+  mocks.schedule.mockRejectedValue(new Error("Public schedule unavailable"));
+  expect((await factory(type, true)(request())).status).toBe(200);
+  expect(mocks.schedule).toHaveBeenCalledTimes(1);
+  expect(mocks.pickup).toHaveBeenCalledWith(type, "2026-11-23", undefined, staffReservationPickupWindow);
 });

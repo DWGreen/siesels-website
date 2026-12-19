@@ -23,9 +23,9 @@ export function createHamReservationHandler(options: { staff?: boolean } = {}) {
     }
     let session = await readStoreApiSession(SESSION_COOKIE_PREFIX);
     try {
-      const schedule = await loadReservationSchedule("ham");
-      const ordering = schedule ? getScheduledOrderingStatus("ham", schedule) : getReservationOrderingStatus("ham");
-      if ((schedule || !options.staff) && !ordering.isOpen) return respond({ message: ordering.message }, 403, session);
+      const schedule = staff ? undefined : await loadReservationSchedule("ham");
+      const ordering = staff ? null : schedule ? getScheduledOrderingStatus("ham", schedule) : getReservationOrderingStatus("ham");
+      if (ordering && !ordering.isOpen) return respond({ message: ordering.message }, 403, session);
       const body = await request.json();
       const pickupDate = typeof body.pickupDate === "string" ? body.pickupDate : "";
       const store = getReservationStoreLocation(body.storeLocationId);
@@ -35,7 +35,7 @@ export function createHamReservationHandler(options: { staff?: boolean } = {}) {
       const phone = normalizeReservationPhone(body.customer?.phone);
       const notes = typeof body.notes === "string" ? body.notes.trim() : "";
       const items: Array<{ productId: number; variationId: number; quantity: number }> = Array.isArray(body.items) ? body.items : [];
-      if (!isReservationPickupDateAllowed("ham", pickupDate, undefined, schedule?.pickup ?? (options.staff ? staffReservationPickupWindow : undefined))) {
+      if (!isReservationPickupDateAllowed("ham", pickupDate, undefined, staff ? staffReservationPickupWindow : schedule?.pickup)) {
         return respond({ message: "Choose a pickup date within the current reservation window." }, 400, session);
       }
       if (!store || !firstName || !lastName || (email !== "" && !/^\S+@\S+\.\S+$/.test(email))) {

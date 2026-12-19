@@ -1,3 +1,7 @@
+import HamClient from "@/components/ham-reservations/HamReservationsClient";
+import RoastClient from "@/components/roast-reservations/RoastReservationsClient";
+import TurkeyClient from "@/components/turkey-reservations/TurkeyReservationsClient";
+import BreastClient from "@/components/turkey-breast-reservations/TurkeyBreastReservationsClient";
 import { beforeEach, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import TurkeyPage from "@/app/turkey-reservations/page";
@@ -60,6 +64,22 @@ it("removes the store dialog and ordering form at the Pacific cutoff without a r
     expect(document.querySelector("form")).toBeNull();
     expect(screen.getByText("Call For Availability")).toBeInTheDocument();
     expect(screen.getByText("Easy Carve Standing Rib Roast")).toBeInTheDocument();
+  } finally {
+    cleanup();
+    vi.useRealTimers();
+  }
+});
+
+it.each([HamClient, RoastClient, TurkeyClient, BreastClient])("keeps staff forms available with no public pickup limit", Client => {
+  vi.useFakeTimers();
+  try {
+    vi.setSystemTime(new Date("2026-12-19T00:01:00Z"));
+    const expired = { startDate: "2026-11-01", endDate: "2026-11-20" };
+    const { container } = render(<Client staff awaitingStore products={[]} schedule={{ enabled: false, ordering: expired, pickup: expired }} />);
+    expect(screen.getByText(/Staff .*reservations/)).toBeInTheDocument();
+    const pickup = container.querySelector('input[type="date"]');
+    expect(pickup).toHaveAttribute("min", "2026-12-18");
+    expect(pickup).not.toHaveAttribute("max");
   } finally {
     cleanup();
     vi.useRealTimers();

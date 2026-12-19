@@ -6,8 +6,10 @@ dates. For example, set Through to December 18 and Closes at to 4 PM to accept
 orders until 3:59:59 PM that day. Leave the time blank to include the full date.
 Each time requires a date. Pickup and report date ranges remain date-only.
 
-The WordPress schedule controls public and staff submissions and when report
-emails can be sent. Closed public pages show both stores’ phone links.
+WordPress ordering and pickup windows apply only to customers. Authenticated staff
+can reserve all four types for today or a future pickup date. Only automated emails
+require active public ordering. Authorized staff can send manual reports at any time.
+The separate report pickup-date filter applies to both delivery methods. Closed public pages show both stores’ phone links.
 The schedule endpoint returns optional `ordering.startTime` and `ordering.endTime`
 in 24-hour `HH:mm` format. Deploy the website before saving timed schedules.
 

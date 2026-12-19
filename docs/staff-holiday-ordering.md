@@ -19,7 +19,7 @@ Use [the staff dashboard](https://www.bestmeatssandiego.com/staff) and [WordPres
 ## 2. Check staff access and separation
 
 - [ ] Start at the staff ham link above. Enter credentials only at **manage.bestmeatssandiego.com** over HTTPS. Verify the employee name, ham page and Siesel’s pickup store after returning. No website shared password should be requested.
-- [ ] Select Standing Rib Roast under the hero. Check the path begins with `/staff/`, the pickup store stays selected and there is no password prompt. Try all four types. Ordering windows, pickup dates and inventory rules still apply.
+- [ ] Select Standing Rib Roast under the hero. Check the path begins with `/staff/`, the pickup store stays selected and there is no password prompt. Try all four types. Public ordering and pickup windows do not apply to staff. Verify that today and future pickup dates are allowed and inventory limits still apply.
 - [ ] On the homepage, **Staff** should appear immediately before **Events**. Try it and Holiday Meats on desktop and mobile. Both should open the staff dashboard. Select a card, change stores and verify that switching types preserves the new store.
 - [ ] With WordPress already signed in, use **Order Staff Start → Place Reservation**. Expect the staff hub without another password prompt. A browser that strips referral information may show the WordPress sign-in button first.
 - [ ] Repeat with an authorized manager and administrator if available. Check the public window again while staff are signed in. No staff-only content should appear there, including after refresh or opening the same reservation URL.

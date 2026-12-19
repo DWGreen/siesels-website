@@ -36,8 +36,8 @@ export default function TurkeyReservationsClient({ products, initialStoreLocatio
   const plural = "Diestel Turkeys";
   const router = useRouter();
   const publicOrdering = useReservationOrdering(reservationType, schedule);
-  const ordering = staff && !schedule ? { isOpen: true, message: "Staff turkey reservations" } : publicOrdering;
-  const pickupDateBounds = getReservationPickupDateBounds(reservationType, undefined, schedule?.pickup ?? (staff ? staffReservationPickupWindow : undefined));
+  const ordering = staff ? { isOpen: true, message: "Staff turkey reservations" } : publicOrdering;
+  const pickupDateBounds = getReservationPickupDateBounds(reservationType, undefined, staff ? staffReservationPickupWindow : schedule?.pickup);
   const [pickupDate, setPickupDate] = useState("");
   const [storeLocationId, setStoreLocationId] = useState(initialStoreLocationId ?? "");
   const [firstName, setFirstName] = useState("");
@@ -93,8 +93,8 @@ export default function TurkeyReservationsClient({ products, initialStoreLocatio
       setError("Enter your first and last name.");
       return;
     }
-    const currentOrdering = schedule ? getScheduledOrderingStatus(reservationType, schedule) : getReservationOrderingStatus(reservationType);
-    if ((schedule || !staff) && !currentOrdering.isOpen) {
+    const currentOrdering = staff ? ordering : schedule ? getScheduledOrderingStatus(reservationType, schedule) : getReservationOrderingStatus(reservationType);
+    if (!currentOrdering.isOpen) {
       setError(currentOrdering.message);
       return;
     }

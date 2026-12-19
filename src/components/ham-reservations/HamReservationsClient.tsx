@@ -52,8 +52,8 @@ export default function HamReservationsClient({ products, initialStoreLocationId
   const validationProps = useAccessibleValidation();
   const router = useRouter();
   const publicOrdering = useReservationOrdering("ham", schedule);
-  const ordering = staff && !schedule ? { isOpen: true, message: "Staff holiday reservations" } : publicOrdering;
-  const pickupDateBounds = getReservationPickupDateBounds("ham", undefined, schedule?.pickup ?? (staff ? staffReservationPickupWindow : undefined));
+  const ordering = staff ? { isOpen: true, message: "Staff holiday reservations" } : publicOrdering;
+  const pickupDateBounds = getReservationPickupDateBounds("ham", undefined, staff ? staffReservationPickupWindow : schedule?.pickup);
   const [items, setItems] = useState<SelectedHam[]>([]);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [productId, setProductId] = useState<number | null>(null);
@@ -180,8 +180,8 @@ export default function HamReservationsClient({ products, initialStoreLocationId
     if (sampleCatalog) return;
     if (submittingRef.current) return;
     setError(null);
-    const currentOrdering = schedule ? getScheduledOrderingStatus("ham", schedule) : getReservationOrderingStatus("ham");
-    if ((schedule || !staff) && !currentOrdering.isOpen) {
+    const currentOrdering = staff ? ordering : schedule ? getScheduledOrderingStatus("ham", schedule) : getReservationOrderingStatus("ham");
+    if (!currentOrdering.isOpen) {
       setError(currentOrdering.message);
       return;
     }
@@ -197,7 +197,7 @@ export default function HamReservationsClient({ products, initialStoreLocationId
       setError("One of your ham selections is no longer available in that quantity.");
       return;
     }
-    if (!firstName.trim() || !lastName.trim() || !isReservationPickupDateAllowed("ham", pickupDate, undefined, schedule?.pickup ?? (staff ? staffReservationPickupWindow : undefined)) ||
+    if (!firstName.trim() || !lastName.trim() || !isReservationPickupDateAllowed("ham", pickupDate, undefined, staff ? staffReservationPickupWindow : schedule?.pickup) ||
       !reservationStoreLocations.some(location => location.id === storeLocationId)) {
       setError("Enter your contact details and choose a valid pickup date and location.");
       return;
