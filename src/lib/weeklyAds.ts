@@ -15,6 +15,8 @@ export type WeeklyAd = {
   id: number;
   kind: "weekly" | "weekend";
   title: string;
+  displayStart?: string;
+  preview?: boolean;
   start: string;
   end: string;
   pages: { src: string; items: AdItem[] }[];
@@ -31,7 +33,9 @@ function validAd(ad: WeeklyAd, date: string) {
     typeof ad.title === "string" &&
     datePattern.test(ad.start) &&
     datePattern.test(ad.end) &&
-    ad.start <= date &&
+    ad.start <= ad.end &&
+    datePattern.test(ad.displayStart ?? ad.start) &&
+    (ad.displayStart ?? ad.start) <= date &&
     date <= ad.end &&
     Array.isArray(ad.pages) &&
     ad.pages.length &&
@@ -88,7 +92,7 @@ export async function loadWeeklyAds(
       !ads.every((ad) => validAd(ad, date))
     )
       return null;
-    return ads;
+    return ads.map((ad: WeeklyAd) => ({ ...ad, preview: date < ad.start }));
   } catch {
     return null;
   }

@@ -37,10 +37,19 @@ afterEach(() => {
 describe("Weekly Ad API", () => {
   it("includes the last day and ignores preview parameters outside development", async () => {
     const fetch = respond([ad]);
-    expect(await loadWeeklyAds("2027-01-01")).toEqual([ad]);
+    expect(await loadWeeklyAds("2027-01-01")).toEqual([{ ...ad, preview: false }]);
     expect(fetch.mock.calls[0][0].href).toBe(
       "https://example.org/wp-json/siesels/v1/weekly-ads",
     );
+  });
+  it("shows early ads only from the display date and preserves the pricing window", async () => {
+    const early = { ...ad, displayStart: ad.end, start: "2026-12-26", end: "2027-01-07" };
+    respond([early]);
+    expect(await loadWeeklyAds()).toEqual([{ ...early, preview: true }]);
+    respond([{ ...early, displayStart: "2026-12-25" }]);
+    expect(await loadWeeklyAds()).toBeNull();
+    respond([{ ...early, displayStart: undefined }]);
+    expect(await loadWeeklyAds()).toBeNull();
   });
   it("allows local date previews", async () => {
     vi.stubEnv("NODE_ENV", "development");

@@ -33,6 +33,9 @@ export default async function Home({
             name: mainItem.name,
             category: mainItem.category,
             price: mainItem.price,
+            starts: ad?.preview ? new Date(ad.start + "T12:00:00Z").toLocaleDateString("en-US", {
+              month: "long", day: "numeric", year: "numeric", timeZone: "UTC",
+            }) : undefined,
             photo,
           } : undefined}
           hasWeekly={ads?.some((a) => a.kind === "weekly")}

@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 type Props = {
-  special?: { name: string; category: string; photo: string; price: string };
+  special?: { name: string; category: string; photo: string; price: string; starts?: string };
   hasWeekly?: boolean;
   hasWeekend?: boolean;
 };
@@ -34,11 +34,14 @@ export default function FeatureGrid({ special, hasWeekly, hasWeekend }: Props) {
         >
           <div className="mx-auto max-w-[600px] text-center text-white">
             <p className="font-barlow text-sm font-semibold uppercase tracking-[0.14em] md:text-xl">
-              {special ? "Featured special · " + special.category : "Iowa Meat Farms & Siesel’s"}
+              {special?.starts ? "Upcoming special · " + special.category : special ? "Featured special · " + special.category : "Iowa Meat Farms & Siesel’s"}
             </p>
             <h2 className="mt-3 font-zilla text-[42px] font-semibold leading-[1.02] text-white md:text-[clamp(40px,4vw,62px)]">
               {special?.name ?? "Store Specials"}
             </h2>
+            {special?.starts && (
+              <p className="mt-3 text-lg font-bold">Price starts {special.starts}</p>
+            )}
             {special?.price && (
               <p className="mt-4 font-heading text-3xl font-bold text-[#f6e3b0] md:text-4xl">
                 {special.price}

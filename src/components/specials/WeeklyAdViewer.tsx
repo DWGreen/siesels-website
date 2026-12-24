@@ -434,6 +434,7 @@ function Ad({ ad }: { ad: WeeklyAd }) {
               <X />
             </button>
             <Photo item={selected} />
+            {ad.preview && <p className="px-5 pt-4 font-bold text-[#96331f]">Prices effective {formatDate(ad.start)} – {formatDate(ad.end)}</p>}
             <Details item={selected} />
             <div className={s.actions}>
               <button onClick={() => go("Pages", selected)}>
@@ -474,7 +475,7 @@ export default function WeeklyAdViewer({
       </h1>
       {ads.length === 1 ? (
         <p className="mt-2 mb-6 font-semibold text-[#96331f]">
-          {formatDate(ad.start)} – {formatDate(ad.end)}
+          {ad.preview && "Ad preview · Prices effective "}{formatDate(ad.start)} – {formatDate(ad.end)}
         </p>
       ) : (
         <div role="group" aria-label="Choose an ad" className={s.switcher}>
@@ -496,7 +497,7 @@ export default function WeeklyAdViewer({
                       {option.kind === "weekly" ? "Weekly" : "Weekend"} Specials
                     </strong>
                     <span className={s.dates}>
-                      {formatDate(option.start)} – {formatDate(option.end)}
+                      {option.preview && "Prices effective "}{formatDate(option.start)} – {formatDate(option.end)}
                     </span>
                   </span>
                   {selected ? (
