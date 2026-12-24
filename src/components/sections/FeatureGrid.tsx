@@ -4,7 +4,13 @@ import { useOrderingHref } from "@/components/reservations/StaffReservationConte
 import Image from "next/image";
 import Link from "next/link";
 
-export default function FeatureGrid() {
+type Props = {
+  special?: { name: string; category: string; photo: string; price: string };
+  hasWeekly?: boolean;
+  hasWeekend?: boolean;
+};
+
+export default function FeatureGrid({ special, hasWeekly, hasWeekend }: Props) {
   const orderingHref = useOrderingHref();
   return (
     <section>
@@ -12,8 +18,9 @@ export default function FeatureGrid() {
         {/* Row 1 - Left: Weekly specials photo */}
         <div className="relative order-1 md:order-none aspect-[3/2] md:aspect-[4/3]">
           <Image
-            src="/images/ad-images/2026-12-04.webp"
-            alt="Sliced standing rib roast on a wooden board with herbs and jus"
+            src={special?.photo ?? "/images/hero/butcher.jpg"}
+            unoptimized={special?.photo.startsWith("http")}
+            alt={special?.name ?? "Butcher at work"}
             fill
             className="object-cover"
             sizes="(max-width: 768px) 100vw, 50vw"
@@ -27,31 +34,27 @@ export default function FeatureGrid() {
         >
           <div className="mx-auto max-w-[600px] text-center text-white">
             <p className="font-barlow text-sm font-semibold uppercase tracking-[0.14em] md:text-xl">
-              100% Midwestern Beef
+              {special ? "Featured special · " + special.category : "Iowa Meat Farms & Siesel’s"}
             </p>
-            <h2 className="mt-3 font-zilla text-[42px] font-semibold leading-[1.02] text-white md:text-[62px]">
-              Standing Rib Roast
+            <h2 className="mt-3 font-zilla text-[42px] font-semibold leading-[1.02] text-white md:text-[clamp(40px,4vw,62px)]">
+              {special?.name ?? "Store Specials"}
             </h2>
-            <div className="mt-4 grid grid-cols-2 gap-4">
-              {[
-                { grade: "USDA Choice", price: "$30.99" },
-                { grade: "USDA Prime", price: "$34.99" },
-              ].map(({ grade, price }) => (
-                <div key={grade}>
-                  <p className="font-barlow text-sm font-semibold uppercase tracking-[0.1em] md:text-lg">{grade}</p>
-                  <p className="whitespace-nowrap font-heading text-3xl font-bold text-[#f6e3b0] md:text-4xl">
-                    {price} <span className="text-sm">LB</span>
-                  </p>
-                </div>
-              ))}
-            </div>
+            {special?.price && (
+              <p className="mt-4 font-heading text-3xl font-bold text-[#f6e3b0] md:text-4xl">
+                {special.price}
+              </p>
+            )}
             <div className="mt-6 flex flex-col items-center gap-3 md:mt-8">
-              <Link href="/specials?tab=weekly" className="btn-outline-white px-10 py-3 text-[1.05rem] md:text-[1.15rem]">
-                View Weekly Specials &gt;
-              </Link>
-              <Link href="/specials?tab=weekend" className="btn-outline-white px-10 py-3 text-[1.05rem] md:text-[1.15rem]">
-                View Weekend Specials &gt;
-              </Link>
+              {(hasWeekly || !hasWeekend) && (
+                <Link href={hasWeekly ? "/specials?tab=weekly" : "/specials"} className="btn-outline-white px-10 py-3 text-[1.05rem] md:text-[1.15rem]">
+                  {hasWeekly ? "View Weekly Specials" : "View Specials"} &gt;
+                </Link>
+              )}
+              {hasWeekend && (
+                <Link href="/specials?tab=weekend" className="btn-outline-white px-10 py-3 text-[1.05rem] md:text-[1.15rem]">
+                  View Weekend Specials &gt;
+                </Link>
+              )}
             </div>
           </div>
         </div>
